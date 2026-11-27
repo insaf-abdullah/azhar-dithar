@@ -404,7 +404,7 @@ const cover = p => productImages(p)[0];
 function layout(c, { title, desc, body, bodyClass = '', extraHead = '', noindex = false, stickyBar = null, scripts = [] }) {
   const { T, lang, dir, settings } = c;
   const waNum = settings.whatsapp_number;
-  const nav = [['/collection', T('المجموعة', 'Collection')], ['/design', T('صممي وردتك', 'Design yours')], ['/pricing', T('الباقات والأسعار', 'Pricing')], ['/how-it-works', T('كيف يتم الحجز', 'How it works')], ['/journal', T('المعرض', 'Journal')], ['/trust', T('الشروط والثقة', 'Policies')]];
+  const nav = [['/collection', T('المجموعة', 'Collection')], ['/occasions', T('المناسبات', 'Occasions')], ['/flowers', T('موسوعة الورد', 'Flowers')], ['/catalog', T('الألبومات', 'Albums')], ['/story', T('قصتنا', 'Story')], ['/custom', T('تصميم خاص', 'Bespoke')], ['/pricing', T('الأسعار', 'Pricing')], ['/consultation', T('استشارة', 'Consultation')]];
   const other = lang === 'en' ? 'ar' : 'en';
   const fullTitle = title ? `${title} | ${T('أزهار دِثَار', 'Azhar Dithar')}` : T('أزهار دِثَار | ورود عملاقة للإيجار وتنسيق المناسبات', 'Azhar Dithar | Giant floral art rentals & event styling');
   const description = desc || T('ورود عملاقة مصنوعة يدوياً من ورق كريب إيطالي وفوم EVA للإيجار في القاهرة والجيزة، مع تصميم مخصص وتنسيق للمناسبات.', 'Handmade giant flowers from Italian crepe paper and EVA foam, available to rent in Cairo and Giza, with bespoke design and event styling.');
@@ -414,7 +414,7 @@ ${noindex ? '<meta name="robots" content="noindex,nofollow">' : ''}
 <meta property="og:title" content="${esc(fullTitle)}"><meta property="og:description" content="${esc(description)}"><meta property="og:type" content="website"><meta property="og:image" content="${SITE}/art/hero.svg">
 <meta name="theme-color" content="#F4EBDD"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/IBMPlexSansArabic-400-normal.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="/css/fonts.css"><link rel="stylesheet" href="/css/style.css?v=3">${extraHead}</head>
+<link rel="stylesheet" href="/css/fonts.css"><link rel="stylesheet" href="/css/style.css?v=3"><link rel="stylesheet" href="/css/luxe.css?v=4">${extraHead}</head>
 <body class="${bodyClass}"><a class="skip" href="#main">${T('انتقلي إلى المحتوى', 'Skip to content')}</a>
 <header class="hdr" id="hdr"><div class="wrap hdr-in">
 <a class="brand" href="/" aria-label="AZHAR DITHAR">${logoMark()}<span class="brand-t"><b>AZHAR DITHAR</b><i>أزهار دِثَار</i></span></a>
@@ -426,7 +426,7 @@ ${noindex ? '<meta name="robots" content="noindex,nofollow">' : ''}
 <main id="main">${body}</main>
 <footer class="ftr"><div class="wrap ftr-grid"><div><div class="brand">${logoMark('#F4EBDD')}<span class="brand-t"><b>AZHAR DITHAR</b><i>أزهار دِثَار</i></span></div>
 <p class="ftr-tag">${T('نصنع للّحظات أزهاراً لا تُنسى.', 'We make flowers for moments you will not forget.')}</p></div>
-<div><h4>${T('استكشفي', 'Explore')}</h4>${nav.map(([h, l]) => `<a href="${h}">${l}</a>`).join('')}<a href="/faq">${T('الأسئلة الشائعة', 'FAQ')}</a></div>
+<div><h4>${T('استكشفي', 'Explore')}</h4>${nav.map(([h, l]) => `<a href="${h}">${l}</a>`).join('')}<a href="/faq">${T('الأسئلة الشائعة', 'FAQ')}</a><a href="/work">${T('أعمالنا', 'Our work')}</a><a href="/partners">${T('شركاؤنا', 'Partners')}</a><a href="/policies">${T('سياسة المتجر والمنصة', 'Store & platform policy')}</a><a href="/disputes">${T('حل النزاعات', 'Dispute resolution')}</a><a href="/trust">${T('الإيجار والتأمين', 'Rental & insurance')}</a><a href="/credits">${T('مصادر الصور', 'Photo credits')}</a></div>
 <div><h4>${T('نخدم', 'We serve')}</h4><p>${esc(jparse(settings.service_areas).join('، '))}</p><p class="muted">${T('القاهرة الكبرى، مصر', 'Greater Cairo, Egypt')}</p>
 ${waNum ? `<a class="wa-link" href="${wa(waNum, T('مرحباً أزهار دِثَار، أريد الاستفسار عن الحجز.', 'Hello Azhar Dithar, I would like to ask about a booking.'))}" rel="noopener">${T('واتساب', 'WhatsApp')}</a>` : ''}</div></div>
 <div class="wrap ftr-bot"><span>© ${new Date().getFullYear()} AZHAR DITHAR</span><span>${T('الحجز طلب يخضع لمراجعة الفريق ولا يتم الدفع إلكترونياً.', 'A booking is a request reviewed by our team. No online payment is taken.')}</span></div></footer>
@@ -525,7 +525,7 @@ function section(cls, inner) { return `<section class="sec ${cls}"><div class="w
 const shead = (num, kicker, title, sub = '') => `<header class="shead"><span class="num">${num}</span><div><p class="kick">${kicker}</p><h2>${title}</h2>${sub ? `<p class="sub">${sub}</p>` : ''}</div></header>`;
 
 // ---------- pages ----------
-function home(c) {
+function homeOld(c) {
   const { T, lang, settings } = c;
   const featured = db.prepare('SELECT * FROM products WHERE visible=1 AND featured=1 ORDER BY sort LIMIT 3').all();
   const popular = db.prepare('SELECT p.*, COALESCE(x.n,0) n FROM products p LEFT JOIN (SELECT bi.product_id, SUM(bi.qty) n FROM booking_items bi JOIN bookings b ON b.id=bi.booking_id WHERE b.status NOT IN (\'Cancelled\') GROUP BY bi.product_id) x ON x.product_id=p.id WHERE p.visible=1 ORDER BY n DESC, p.popular DESC, p.sort LIMIT 4').all();
@@ -834,7 +834,348 @@ function notFound(c) {
   return layout(c, { title: '404', noindex: true, body: `<div class="pagehead"><div class="wrap"><p class="kick">404</p><h1>${T('الصفحة غير موجودة', 'Page not found')}</h1><p class="lead">${T('ربما انتقلت الصفحة أو أُزيل التصميم.', 'The page may have moved or the design was removed.')}</p><div class="cta-row"><a class="btn" href="/">${T('الرئيسية', 'Home')}</a><a class="btn btn-ghost" href="/collection">${T('المجموعة', 'Collection')}</a></div></div></div>` });
 }
 
-module.exports = { ctx, layout, home, collection, compare, product, pricing, howItWorks, journal, trust, faq, design, booking, success, track, notFound, productImages, money, wa, TYPES };
+// ===== LUXE redesign pages (injected into views.js scope by build.js) =====
+// PHOTO NOTE: every photo below is addressed by name. To swap in the studio's own album,
+// replace the file of the same name in assets/own/ (or edit the PH map). Stock = assets/stock/.
+const CREDITS = [
+ {
+  "file": "s00.jpg",
+  "title": "Bridal bouquet (Unsplash).jpg",
+  "license": "CC0",
+  "author": "Tamara Menzi itstamaramenzi",
+  "page": "https://commons.wikimedia.org/wiki/File:Bridal_bouquet_(Unsplash).jpg"
+ },
+ {
+  "file": "s01.jpg",
+  "title": "Bride holding a large bouquet (Unsplash).jpg",
+  "license": "CC0",
+  "author": "Sweet Ice Cream Photography sweeticecreamphotograp",
+  "page": "https://commons.wikimedia.org/wiki/File:Bride_holding_a_large_bouquet_(Unsplash).jpg"
+ },
+ {
+  "file": "s02.jpg",
+  "title": "Pastel rose bouquet (Unsplash).jpg",
+  "license": "CC0",
+  "author": "Jez Timms jeztimms",
+  "page": "https://commons.wikimedia.org/wiki/File:Pastel_rose_bouquet_(Unsplash).jpg"
+ },
+ {
+  "file": "s03.jpg",
+  "title": "Pink Bouquet (Unsplash).jpg",
+  "license": "CC0",
+  "author": "O.C. Gonzalez ocvisual",
+  "page": "https://commons.wikimedia.org/wiki/File:Pink_Bouquet_(Unsplash).jpg"
+ },
+ {
+  "file": "s04.jpg",
+  "title": "Romantic Bouquet (Unsplash).jpg",
+  "license": "CC0",
+  "author": "R Kong edwise",
+  "page": "https://commons.wikimedia.org/wiki/File:Romantic_Bouquet_(Unsplash).jpg"
+ },
+ {
+  "file": "s06.jpg",
+  "title": "Peony vase (Unsplash).jpg",
+  "license": "CC0",
+  "author": "Alexandra Seinet alexseinet",
+  "page": "https://commons.wikimedia.org/wiki/File:Peony_vase_(Unsplash).jpg"
+ },
+ {
+  "file": "s08.jpg",
+  "title": "White orchids (Unsplash).jpg",
+  "license": "CC0",
+  "author": "Joanna Kosinska joannakosinska",
+  "page": "https://commons.wikimedia.org/wiki/File:White_orchids_(Unsplash).jpg"
+ },
+ {
+  "file": "s11.jpg",
+  "title": "Pink carnation bouquets (Unsplash).jpg",
+  "license": "CC0",
+  "author": "Lizzie amianyuhua",
+  "page": "https://commons.wikimedia.org/wiki/File:Pink_carnation_bouquets_(Unsplash).jpg"
+ },
+ {
+  "file": "s13.jpg",
+  "title": "Red rose (Unsplash).jpg",
+  "license": "CC0",
+  "author": "Tj Holowaychuk tjholowaychuk",
+  "page": "https://commons.wikimedia.org/wiki/File:Red_rose_(Unsplash).jpg"
+ },
+ {
+  "file": "s14.jpg",
+  "title": "Elegant dinner table (Unsplash).jpg",
+  "license": "CC0",
+  "author": "Annie Spratt anniespratt",
+  "page": "https://commons.wikimedia.org/wiki/File:Elegant_dinner_table_(Unsplash).jpg"
+ },
+ {
+  "file": "s15.jpg",
+  "title": "Flowers in a church aisle (Unsplash).jpg",
+  "license": "CC0",
+  "author": "Annie Spratt anniespratt",
+  "page": "https://commons.wikimedia.org/wiki/File:Flowers_in_a_church_aisle_(Unsplash).jpg"
+ },
+ {
+  "file": "s16.jpg",
+  "title": "Aisle for a Wedding (Unsplash).jpg",
+  "license": "CC0",
+  "author": "Shardayyy Photography shardayyy",
+  "page": "https://commons.wikimedia.org/wiki/File:Aisle_for_a_Wedding_(Unsplash).jpg"
+ },
+ {
+  "file": "s17.jpg",
+  "title": "Pink hydrangea clusters (Unsplash).jpg",
+  "license": "CC0",
+  "author": "Veri Ivanova veri_ivanova",
+  "page": "https://commons.wikimedia.org/wiki/File:Pink_hydrangea_clusters_(Unsplash).jpg"
+ },
+ {
+  "file": "s20.jpg",
+  "title": "Bride with a regal bouquet (Unsplash).jpg",
+  "license": "CC0",
+  "author": "Beatriz Pérez Moya beatriz_perez",
+  "page": "https://commons.wikimedia.org/wiki/File:Bride_with_a_regal_bouquet_(Unsplash).jpg"
+ },
+ {
+  "file": "s21.jpg",
+  "title": "Touching the bouquet (Unsplash).jpg",
+  "license": "CC0",
+  "author": "Drew Coffman drewcoffman",
+  "page": "https://commons.wikimedia.org/wiki/File:Touching_the_bouquet_(Unsplash).jpg"
+ },
+ {
+  "file": "s22.jpg",
+  "title": "The Bouquet (Unsplash).jpg",
+  "license": "CC0",
+  "author": "Sweet Ice Cream Photography sweeticecreamphotograp",
+  "page": "https://commons.wikimedia.org/wiki/File:The_Bouquet_(Unsplash).jpg"
+ }
+];
+const phSrc = (n) => (/^s\d\d$/.test(n) ? `/assets/stock/${n}.jpg` : `/assets/own/${n}.jpg`);
+const ph = (n, alt, cls = '') => `<figure class="ph ${/^s\d\d$/.test(n) ? 'ph-stock' : 'ph-ref'} ${cls}"><img src="${phSrc(n)}" alt="${esc(alt)}" loading="lazy"><i class="ph-b">${/^s\d\d$/.test(n) ? '\u0645\u0639\u0627\u064a\u0646\u0629' : '\u0635\u0648\u0631\u0629 \u0645\u0631\u062c\u0639\u064a\u0629'}</i></figure>`;
+const glyph = (hex, n = 8) => { let p = ''; for (let i = 0; i < n; i++) p += `<ellipse cx="50" cy="28" rx="11" ry="24" transform="rotate(${i * 360 / n} 50 50)" fill="${hex}" fill-opacity=".78"/>`; return `<svg viewBox="0 0 100 100" class="gly" aria-hidden="true">${p}<circle cx="50" cy="50" r="9" fill="#F6F0E4" fill-opacity=".9"/></svg>`; };
+const arrow = (lang) => (lang === 'en' ? '\u2192' : '\u2190');
+const lux = (cls, inner) => `<section class="sec ${cls}"><div class="wrap">${inner}</div></section>`;
+const head = (kick, title, sub = '') => `<header class="lh"><p class="kick">${kick}</p><h2>${title}</h2><span class="orn" aria-hidden="true">\u2740</span>${sub ? `<p class="lsub">${sub}</p>` : ''}</header>`;
+const phead = (kick, title, sub = '') => `<div class="pagehead lux-ph"><div class="wrap"><p class="kick">${kick}</p><h1>${title}</h1><span class="orn" aria-hidden="true">\u2740</span>${sub ? `<p class="lead">${sub}</p>` : ''}</div></div>`;
+
+const FLOWERS = [
+  ['rose', '\u0627\u0644\u0648\u0631\u062f \u0627\u0644\u062c\u0648\u0631\u064a', 'Rose', ['#C94F6D', '#E7B7BC', '#F3E9DA', '#8E2B45'], '\u0623\u062d\u0645\u0631\u060c \u0648\u0631\u062f\u064a \u063a\u0628\u0627\u0631\u064a\u060c \u0639\u0627\u062c\u064a\u060c \u0639\u0646\u0627\u0628\u064a', 'Red, dusty pink, ivory, burgundy', '\u0623\u0643\u062b\u0631 \u0627\u0644\u0632\u0647\u0648\u0631 \u0631\u0645\u0632\u064a\u0629 \u0644\u0644\u062d\u0628 \u0648\u0627\u0644\u0641\u062e\u0627\u0645\u0629. \u062a\u0646\u0627\u0633\u0628 \u0627\u0644\u0632\u0641\u0627\u0641 \u0648\u0627\u0644\u062e\u0637\u0648\u0628\u0629 \u0648\u0643\u0644 \u0645\u0646\u0627\u0633\u0628\u0629 \u062a\u0631\u064a\u062f\u064a\u0646\u0647\u0627 \u0631\u0627\u0642\u064a\u0629 \u062f\u0648\u0646 \u0645\u0628\u0627\u0644\u063a\u0629.', 'The classic symbol of love and elegance. Right for weddings, engagements and any occasion you want to feel refined.', null],
+  ['peony', '\u0627\u0644\u0641\u0627\u0648\u0627\u0646\u064a\u0627', 'Peony', ['#E8A9B6', '#B02A5B', '#F6EDE2', '#E89A6B'], '\u0648\u0631\u062f\u064a\u060c \u0641\u0648\u0634\u064a\u060c \u0639\u0627\u062c\u064a\u060c \u0643\u0648\u0631\u0627\u0644', 'Pink, magenta, ivory, coral', '\u0628\u062a\u0644\u0627\u062a\u0647\u0627 \u0627\u0644\u0645\u0645\u062a\u0644\u0626\u0629 \u062a\u0645\u0644\u0623 \u0627\u0644\u0645\u0643\u0627\u0646 \u0628\u0646\u0639\u0648\u0645\u0629. \u0627\u062e\u062a\u064a\u0647\u0627 \u0644\u0644\u0642\u0637\u0629 \u0627\u0644\u0645\u0631\u0643\u0632\u064a\u0629 \u0627\u0644\u062d\u0627\u0644\u0645\u0629.', 'Full, soft petals that fill a space with tenderness. Choose it for a dreamy focal piece.', 'peony-trio'],
+  ['poppy', '\u0627\u0644\u062e\u0634\u062e\u0627\u0634', 'Poppy', ['#D9382B', '#F08A24', '#F2C230', '#F4F1EA'], '\u0623\u062d\u0645\u0631\u060c \u0628\u0631\u062a\u0642\u0627\u0644\u064a\u060c \u0623\u0635\u0641\u0631\u060c \u0623\u0628\u064a\u0636', 'Red, orange, yellow, white', '\u0628\u062a\u0644\u0627\u062a \u0648\u0631\u0642\u064a\u0629 \u0631\u0642\u064a\u0642\u0629 \u0648\u0644\u0648\u0646 \u062c\u0631\u064a\u0626. \u0623\u0641\u0636\u0644 \u062e\u064a\u0627\u0631 \u0644\u0644\u0635\u0648\u0631 \u0648\u0644\u0644\u062d\u0636\u0648\u0631 \u0627\u0644\u0645\u0644\u0641\u062a \u0641\u064a \u0627\u0644\u0645\u062d\u0644\u0627\u062a \u0648\u0627\u0644\u0645\u0646\u0627\u0633\u0628\u0627\u062a \u0627\u0644\u0645\u0631\u062d\u0629.', 'Thin, papery petals in bold colour. The best choice for photos and for eye-catching shops and joyful events.', 'poppy-pair'],
+  ['ranunculus', '\u0627\u0644\u0631\u0627\u0646\u0648\u0646\u0643\u0644\u0633', 'Ranunculus', ['#F3A27E', '#F6D7B8', '#F0BFC6', '#F2D14B'], '\u062e\u0648\u062e\u064a\u060c \u0628\u0646\u062f\u0642\u064a\u060c \u0648\u0631\u062f\u064a \u0641\u0627\u062a\u062d\u060c \u0623\u0635\u0641\u0631 \u0632\u0628\u062f\u064a', 'Peach, cream, light pink, butter yellow', '\u0637\u0628\u0642\u0627\u062a \u0643\u062b\u064a\u0631\u0629 \u0645\u0646 \u0627\u0644\u0628\u062a\u0644\u0627\u062a \u0627\u0644\u0631\u0642\u064a\u0642\u0629 \u0628\u0634\u0643\u0644 \u062d\u0644\u064a\u0629 \u0645\u0646\u062a\u0638\u0645\u0629. \u0645\u0645\u062a\u0627\u0632\u0629 \u0644\u0644\u0623\u0644\u0648\u0627\u0646 \u0627\u0644\u0646\u0627\u0639\u0645\u0629 \u0648\u0644\u0644\u062c\u0644\u0633\u0627\u062a \u0627\u0644\u0647\u0627\u062f\u0626\u0629.', 'Many fine layers in a neat rosette. Lovely for soft palettes and calm gatherings.', null],
+  ['dahlia', '\u0627\u0644\u062f\u0627\u0644\u064a\u0627', 'Dahlia', ['#F2A900', '#D7263D', '#C9A0DC', '#F7E7CE'], '\u0630\u0647\u0628\u064a\u060c \u0642\u0631\u0645\u0632\u064a\u060c \u0628\u0646\u0641\u0633\u062c\u064a \u0641\u0627\u062a\u062d\u060c \u0643\u0631\u064a\u0645\u064a', 'Gold, crimson, lilac, cream', '\u0647\u0646\u062f\u0633\u0629 \u0628\u062a\u0644\u0627\u062a \u0645\u062f\u0647\u0634\u0629 \u062a\u0634\u0628\u0647 \u0627\u0644\u0641\u0646 \u0627\u0644\u0645\u0639\u0645\u0627\u0631\u064a. \u062a\u0646\u0627\u0633\u0628 \u0645\u0646 \u062a\u062d\u0628 \u0627\u0644\u062a\u0641\u0627\u0635\u064a\u0644 \u0627\u0644\u0645\u0646\u0638\u0645\u0629.', 'Petal geometry that reads like architecture. For those who love ordered detail.', 'dahlia-yellow'],
+  ['lily', '\u0627\u0644\u0632\u0646\u0628\u0642', 'Lily', ['#F4A6A0', '#E4572E', '#FFF6EA', '#C0392B'], '\u0648\u0631\u062f\u064a\u060c \u0628\u0631\u062a\u0642\u0627\u0644\u064a \u0645\u062d\u0645\u0631\u060c \u0623\u0628\u064a\u0636\u060c \u0623\u062d\u0645\u0631', 'Pink, burnt orange, white, red', '\u0637\u0648\u0644 \u0648\u0631\u0634\u0627\u0642\u0629 \u062a\u0646\u0627\u0633\u0628 \u0627\u0644\u0645\u062f\u0627\u062e\u0644 \u0648\u0627\u0644\u0645\u0646\u0635\u0627\u062a. \u062a\u0636\u064a\u0641 \u0627\u0631\u062a\u0641\u0627\u0639\u0627\u064b \u062f\u0648\u0646 \u0623\u0646 \u062a\u0634\u063a\u0644 \u0639\u0631\u0636\u0627\u064b.', 'Height and grace for entrances and stages. Adds altitude without taking floor space.', 'lily-peach'],
+  ['hibiscus', '\u0627\u0644\u0643\u0631\u0643\u062f\u064a\u0647', 'Hibiscus', ['#D62839', '#F6EDE2', '#F28DA6', '#F08A24'], '\u0623\u062d\u0645\u0631\u060c \u0623\u0628\u064a\u0636\u060c \u0648\u0631\u062f\u064a\u060c \u0628\u0631\u062a\u0642\u0627\u0644\u064a', 'Red, white, pink, orange', '\u0627\u0633\u062a\u0648\u0627\u0626\u064a\u0629 \u0648\u0645\u0634\u0631\u0642\u0629. \u062a\u062e\u062a\u0627\u0631\u064a\u0647\u0627 \u0644\u0644\u0635\u064a\u0641 \u0648\u0644\u0644\u062c\u0644\u0633\u0627\u062a \u0627\u0644\u0645\u0641\u062a\u0648\u062d\u0629 \u0648\u0644\u0644\u0645\u062f\u0627\u062e\u0644 \u0627\u0644\u062d\u064a\u0648\u064a\u0629.', 'Tropical and bright. Pick it for summer, open-air gatherings and lively entrances.', 'hibiscus-red'],
+  ['hollyhock', '\u0627\u0644\u062e\u0637\u0645\u064a\u0629', 'Hollyhock', ['#D63384', '#F4B6C9', '#FFF1F3', '#8E3B7A'], '\u0641\u0648\u0634\u064a\u060c \u0648\u0631\u062f\u064a\u060c \u0623\u0628\u064a\u0636\u060c \u062e\u0645\u0631\u064a', 'Magenta, pink, white, plum', '\u0633\u0627\u0642 \u0637\u0648\u064a\u0644 \u0645\u0644\u064a\u0621 \u0628\u0627\u0644\u0623\u0632\u0647\u0627\u0631 \u064a\u0631\u0633\u0645 \u062e\u0637\u0627\u064b \u0639\u0645\u0648\u062f\u064a\u0627\u064b \u0623\u0646\u064a\u0642\u0627\u064b \u0639\u0644\u0649 \u0627\u0644\u062c\u062f\u0627\u0631 \u0623\u0648 \u0628\u062c\u0627\u0646\u0628 \u0627\u0644\u0642\u0648\u0633.', 'A tall stem of blooms that draws an elegant vertical line beside a wall or an arch.', 'hollyhock-pink'],
+  ['lisianthus', '\u0627\u0644\u0644\u064a\u0632\u064a\u0627\u0646\u062b\u0633', 'Lisianthus', ['#7B4B94', '#E8D9F1', '#F6EDE2', '#A9B8A0'], '\u0628\u0646\u0641\u0633\u062c\u064a\u060c \u0644\u0627\u0641\u0646\u062f\u0631\u060c \u0623\u0628\u064a\u0636\u060c \u0623\u062e\u0636\u0631 \u0645\u0631\u064a\u0645\u064a', 'Purple, lavender, white, sage', '\u0634\u0643\u0644 \u0645\u062a\u0645\u0648\u062c \u0634\u0628\u064a\u0647 \u0628\u0627\u0644\u062d\u0631\u064a\u0631. \u064a\u0639\u0637\u064a \u0623\u062c\u0648\u0627\u0621 \u0647\u0627\u062f\u0626\u0629 \u0648\u0645\u0644\u0643\u064a\u0629 \u0645\u0639\u0627\u064b.', 'A silky, ruffled form that feels calm and regal at once.', 'lisianthus-purple'],
+  ['cosmos', '\u0627\u0644\u0643\u0648\u0632\u0645\u0648\u0633', 'Cosmos', ['#E85D9A', '#F6B7CE', '#FFFFFF', '#B3245E'], '\u0641\u0648\u0634\u064a\u060c \u0648\u0631\u062f\u064a\u060c \u0623\u0628\u064a\u0636\u060c \u0639\u0646\u0627\u0628\u064a', 'Hot pink, blush, white, wine', '\u062e\u0641\u064a\u0641\u0629 \u0648\u0645\u0631\u062d\u0629 \u0648\u062a\u062f\u062e\u0644 \u0641\u064a \u062a\u0631\u0643\u064a\u0628\u0627\u062a \u0627\u0644\u062d\u062f\u0627\u0626\u0642 \u0627\u0644\u0631\u064a\u0641\u064a\u0629.', 'Light and cheerful, at home in cottage-garden arrangements.', 'cosmos-window'],
+  ['tulip', '\u0627\u0644\u062a\u0648\u0644\u064a\u0628', 'Tulip', ['#E63F5B', '#F7D046', '#F6EDE2', '#9B5DE5'], '\u0623\u062d\u0645\u0631\u060c \u0623\u0635\u0641\u0631\u060c \u0623\u0628\u064a\u0636\u060c \u0628\u0646\u0641\u0633\u062c\u064a', 'Red, yellow, white, violet', '\u062e\u0637\u0648\u0637 \u0646\u0638\u064a\u0641\u0629 \u0648\u0645\u0646\u062d\u0646\u064a\u0627\u062a \u0628\u0633\u064a\u0637\u0629. \u062a\u0646\u0627\u0633\u0628 \u0627\u0644\u062a\u0635\u0627\u0645\u064a\u0645 \u0627\u0644\u0645\u0639\u0627\u0635\u0631\u0629 \u0648\u0627\u0644\u0645\u062d\u0644\u0627\u062a.', 'Clean lines and simple curves. Suits contemporary designs and shops.', null],
+  ['hydrangea', '\u0627\u0644\u0623\u0643\u0627\u0644\u064a\u0641\u0627', 'Hydrangea', ['#9D8CC9', '#BFD7EA', '#E8B4C8', '#F6EDE2'], '\u0628\u0646\u0641\u0633\u062c\u064a\u060c \u0623\u0632\u0631\u0642 \u0647\u0627\u062f\u0626\u060c \u0648\u0631\u062f\u064a\u060c \u0623\u0628\u064a\u0636', 'Lilac, powder blue, blush, white', '\u0643\u062a\u0644\u0629 \u0643\u0628\u064a\u0631\u0629 \u0645\u0646 \u0627\u0644\u0623\u0644\u0648\u0627\u0646 \u0627\u0644\u0646\u0627\u0639\u0645\u0629 \u062a\u0645\u0644\u0623 \u0627\u0644\u0641\u0631\u0627\u063a \u0628\u0633\u0647\u0648\u0644\u0629.', 'A big mass of soft colour that fills space with ease.', null],
+  ['orchid', '\u0627\u0644\u0623\u0648\u0631\u0643\u064a\u062f', 'Orchid', ['#F6F1E7', '#C77DBA', '#7A4E9E', '#E8A9B6'], '\u0623\u0628\u064a\u0636\u060c \u0623\u0631\u062c\u0648\u0627\u0646\u064a\u060c \u0628\u0646\u0641\u0633\u062c\u064a\u060c \u0648\u0631\u062f\u064a', 'White, orchid, violet, pink', '\u062a\u0639\u0628\u0631 \u0639\u0646 \u0627\u0644\u0631\u0642\u064a \u0648\u0627\u0644\u0646\u062f\u0631\u0629. \u0645\u062b\u0627\u0644\u064a\u0629 \u0644\u0644\u0645\u0633\u0627\u062d\u0627\u062a \u0627\u0644\u0641\u0627\u062e\u0631\u0629 \u0648\u0627\u0644\u0645\u0643\u0627\u062a\u0628.', 'Speaks of refinement and rarity. Ideal for upscale spaces and offices.', null],
+  ['carnation', '\u0627\u0644\u0642\u0631\u0646\u0641\u0644', 'Carnation', ['#E05C7B', '#F6EDE2', '#8E1B3A', '#F4B183'], '\u0648\u0631\u062f\u064a\u060c \u0623\u0628\u064a\u0636\u060c \u0646\u0628\u064a\u062f\u064a\u060c \u062e\u0648\u062e\u064a', 'Rose, white, wine, peach', '\u062d\u0648\u0627\u0641\u0647 \u0627\u0644\u0645\u0645\u0648\u062c\u0629 \u062a\u0636\u064a\u0641 \u0645\u0644\u0645\u0633\u0627\u064b \u0631\u0642\u064a\u0642\u0627\u064b \u0648\u062a\u0646\u0627\u0633\u0628 \u0627\u0644\u0645\u0646\u0627\u0633\u0628\u0627\u062a \u0627\u0644\u0639\u0627\u0626\u0644\u064a\u0629.', 'Ruffled edges add a delicate texture. Good for family occasions.', null],
+  ['calla', '\u0643\u0627\u0644\u0627 (\u0632\u0646\u0628\u0642 \u0627\u0644\u0645\u0627\u0621)', 'Calla lily', ['#F6F1E7', '#F2B705', '#C94F6D', '#2F4A3C'], '\u0623\u0628\u064a\u0636\u060c \u0623\u0635\u0641\u0631\u060c \u062a\u0648\u062a\u064a\u060c \u0623\u062e\u0636\u0631 \u062f\u0627\u0643\u0646', 'White, yellow, berry, deep green', '\u0645\u0646\u062d\u0646\u0649 \u0648\u0627\u062d\u062f \u064a\u0643\u0641\u064a \u0644\u0631\u0633\u0645 \u062d\u0636\u0648\u0631 \u0623\u0646\u064a\u0642 \u0648\u0645\u0639\u0627\u0635\u0631.', 'A single curve is enough to draw a sleek, modern presence.', 'calla-held'],
+  ['gerbera', '\u0627\u0644\u062c\u064a\u0631\u0628\u064a\u0631\u0627', 'Gerbera', ['#F26B38', '#F7C948', '#E8579B', '#FFFFFF'], '\u0628\u0631\u062a\u0642\u0627\u0644\u064a\u060c \u0623\u0635\u0641\u0631\u060c \u0641\u0648\u0634\u064a\u060c \u0623\u0628\u064a\u0636', 'Orange, yellow, hot pink, white', '\u0645\u0634\u0631\u0642\u0629 \u0648\u062f\u0627\u0626\u0645\u0627\u064b \u0645\u0628\u062a\u0633\u0645\u0629. \u062a\u0646\u0627\u0633\u0628 \u0623\u0639\u064a\u0627\u062f \u0627\u0644\u0645\u064a\u0644\u0627\u062f \u0648\u0627\u0644\u0645\u0646\u0627\u0633\u0628\u0627\u062a \u0627\u0644\u062e\u0641\u064a\u0641\u0629.', 'Bright and always smiling. Right for birthdays and light-hearted events.', null],
+  ['sunflower', '\u062f\u0648\u0627\u0631 \u0627\u0644\u0634\u0645\u0633', 'Sunflower', ['#F2B705', '#8A5A2B', '#F08A24', '#F7DE7A'], '\u0623\u0635\u0641\u0631 \u0630\u0647\u0628\u064a\u060c \u0628\u0646\u064a\u060c \u0628\u0631\u062a\u0642\u0627\u0644\u064a \u062f\u0627\u0641\u0626', 'Golden yellow, brown, warm orange', '\u062f\u0641\u0621 \u0648\u062a\u0641\u0627\u0624\u0644. \u062a\u0646\u0627\u0633\u0628 \u062c\u0644\u0633\u0627\u062a \u0627\u0644\u0646\u0647\u0627\u0631 \u0648\u0627\u0644\u062a\u062e\u0631\u062c \u0648\u0627\u0644\u0628\u062f\u0627\u064a\u0627\u062a \u0627\u0644\u062c\u062f\u064a\u062f\u0629.', 'Warmth and optimism. Suits daytime sessions, graduations and fresh starts.', null],
+  ['iris', '\u0627\u0644\u0633\u0648\u0633\u0646', 'Iris', ['#4B5FC4', '#7E57C2', '#F6E27A', '#F6EDE2'], '\u0623\u0632\u0631\u0642 \u0645\u0644\u0643\u064a\u060c \u0628\u0646\u0641\u0633\u062c\u064a\u060c \u0623\u0635\u0641\u0631\u060c \u0623\u0628\u064a\u0636', 'Royal blue, violet, yellow, white', '\u0627\u0644\u0644\u0648\u0646 \u0627\u0644\u0623\u0632\u0631\u0642 \u0627\u0644\u0645\u0644\u0643\u064a \u0627\u0644\u0646\u0627\u062f\u0631 \u0628\u064a\u0646 \u0627\u0644\u0632\u0647\u0648\u0631 \u064a\u0639\u0637\u064a \u0639\u0645\u0642\u0627\u064b \u0644\u0644\u062a\u0635\u0645\u064a\u0645.', 'The rare royal blue among flowers gives a design depth.', null],
+  ['agapanthus', '\u0627\u0644\u0623\u063a\u0627\u0628\u0627\u0646\u062b\u0633', 'Agapanthus', ['#8E7CC3', '#6C8EBF', '#F6EDE2'], '\u0628\u0646\u0641\u0633\u062c\u064a\u060c \u0623\u0632\u0631\u0642\u060c \u0623\u0628\u064a\u0636', 'Violet, blue, white', '\u0643\u0631\u0629 \u0645\u0646 \u0627\u0644\u0646\u062c\u0648\u0645 \u0627\u0644\u0635\u063a\u064a\u0631\u0629 \u0639\u0644\u0649 \u0633\u0627\u0642 \u0637\u0648\u064a\u0644\u0629\u060c \u0644\u0627\u0631\u062a\u0641\u0627\u0639 \u0645\u0646\u0638\u0645 \u0648\u0645\u0646\u0638\u0631 \u062d\u062f\u0627\u0626\u0642\u064a.', 'A sphere of small stars on a tall stem, for neat height and a garden feel.', 'garden-mix'],
+  ['anemone', '\u0627\u0644\u0623\u0646\u0645\u0648\u0646\u0629', 'Anemone', ['#F6F1E7', '#2B2B35', '#C94F6D', '#6A5ACD'], '\u0623\u0628\u064a\u0636 \u0628\u0642\u0644\u0628 \u062f\u0627\u0643\u0646\u060c \u0623\u062d\u0645\u0631\u060c \u0628\u0646\u0641\u0633\u062c\u064a', 'White with dark centre, red, violet', '\u062a\u0628\u0627\u064a\u0646 \u0645\u0646 \u0627\u0644\u0642\u0644\u0628 \u0627\u0644\u062f\u0627\u0643\u0646 \u0648\u0627\u0644\u0628\u062a\u0644\u0627\u062a \u0627\u0644\u0646\u0627\u0639\u0645\u0629\u060c \u0645\u0645\u062a\u0627\u0632\u0629 \u0644\u0644\u0635\u0648\u0631 \u0627\u0644\u0641\u0646\u064a\u0629.', 'The contrast of dark centre and soft petals photographs beautifully.', 'poppy-white'],
+  ['magnolia', '\u0627\u0644\u0645\u0627\u063a\u0646\u0648\u0644\u064a\u0627', 'Magnolia', ['#F6EDE2', '#E8B4C8', '#C77D9A'], '\u0643\u0631\u064a\u0645\u064a\u060c \u0648\u0631\u062f\u064a \u062e\u062c\u0648\u0644\u060c \u0648\u0631\u062f\u064a \u063a\u0627\u0645\u0642', 'Cream, shy pink, deep pink', '\u0643\u0628\u064a\u0631\u0629 \u0648\u0647\u0627\u062f\u0626\u0629 \u0648\u0645\u0644\u0643\u064a\u0629 \u0627\u0644\u0645\u0644\u0645\u0633. \u0645\u0646\u0627\u0633\u0628\u0629 \u0644\u0644\u0645\u0646\u0627\u0633\u0628\u0627\u062a \u0627\u0644\u0631\u0633\u0645\u064a\u0629 \u0627\u0644\u0647\u0627\u062f\u0626\u0629.', 'Large, quiet and regal. For calm, formal occasions.', null],
+  ['camellia', '\u0627\u0644\u0643\u0627\u0645\u064a\u0644\u064a\u0627', 'Camellia', ['#F6F1E7', '#D94F70', '#F2B6C2'], '\u0623\u0628\u064a\u0636\u060c \u0623\u062d\u0645\u0631 \u0648\u0631\u062f\u064a\u060c \u0648\u0631\u062f\u064a \u0641\u0627\u062a\u062d', 'White, rosy red, light pink', '\u0623\u0646\u0627\u0642\u0629 \u0643\u0644\u0627\u0633\u064a\u0643\u064a\u0629 \u0642\u062f\u064a\u0645\u0629\u060c \u062a\u0636\u064a\u0641 \u0644\u0645\u0633\u0629 \u0641\u0646\u062f\u0642\u064a\u0629 \u0647\u0627\u062f\u0626\u0629.', 'Old-world elegance that adds a quiet, hotel-lobby touch.', null],
+  ['lotus', '\u0627\u0644\u0644\u0648\u062a\u0633', 'Lotus', ['#F6C6D0', '#F6F1E7', '#E58FA8', '#A9B8A0'], '\u0648\u0631\u062f\u064a \u0646\u0627\u0639\u0645\u060c \u0623\u0628\u064a\u0636\u060c \u0623\u062e\u0636\u0631 \u0645\u0631\u064a\u0645\u064a', 'Soft pink, white, sage', '\u0631\u0645\u0632 \u0627\u0644\u0646\u0642\u0627\u0621 \u0648\u0627\u0644\u0628\u062f\u0627\u064a\u0627\u062a\u060c \u0648\u0647\u064a \u0645\u0646 \u0631\u0645\u0648\u0632 \u0627\u0644\u062d\u0636\u0627\u0631\u0629 \u0627\u0644\u0645\u0635\u0631\u064a\u0629 \u0627\u0644\u0642\u062f\u064a\u0645\u0629.', 'A symbol of purity and new beginnings, and a motif of ancient Egypt.', null],
+];
+
+const OCC = [
+  ['wedding', '\u0627\u0644\u0632\u0641\u0627\u0641', 'Weddings', '\u0645\u0645\u0631\u0627\u062a \u0648\u0623\u0642\u0648\u0627\u0633 \u0648\u062e\u0644\u0641\u064a\u0627\u062a \u0643\u0648\u0634\u0629 \u0628\u0623\u0632\u0647\u0627\u0631 \u0628\u062d\u062c\u0645 \u0627\u0644\u0625\u0646\u0633\u0627\u0646\u060c \u062a\u0628\u0642\u0649 \u0641\u064a \u0627\u0644\u0635\u0648\u0631 \u0643\u0644 \u0639\u0645\u0631\u0643\u0645\u0627.', 'Aisles, arches and a kosha backdrop in human-scale flowers that stay in your photos for life.', 's01'],
+  ['engagement', '\u0627\u0644\u062e\u0637\u0648\u0628\u0629', 'Engagements', '\u0644\u0645\u0633\u0629 \u0631\u0642\u064a\u0642\u0629 \u0645\u0646 \u0627\u0644\u0641\u0627\u0648\u0627\u0646\u064a\u0627 \u0648\u0627\u0644\u0648\u0631\u062f \u0639\u0646\u062f \u0627\u0644\u0645\u062f\u062e\u0644 \u0648\u062d\u0648\u0644 \u0645\u0643\u0627\u0646 \u0627\u0644\u062c\u0644\u0648\u0633.', 'A tender touch of peonies and roses at the entrance and around the seating.', 's21'],
+  ['katb', '\u0643\u062a\u0628 \u0627\u0644\u0643\u062a\u0627\u0628', 'Katb el-Ketab', '\u062a\u0646\u0633\u064a\u0642 \u0647\u0627\u062f\u0626 \u0648\u0645\u0645\u064a\u0632 \u0644\u0644\u062c\u0644\u0633\u0629 \u0627\u0644\u0639\u0627\u0626\u0644\u064a\u0629 \u0645\u0639 \u0631\u0643\u0646 \u0635\u0648\u0631 \u0623\u0646\u064a\u0642.', 'A calm, refined setup for the family sitting with a tasteful photo corner.', 's15'],
+  ['henna', '\u0644\u064a\u0644\u0629 \u0627\u0644\u062d\u0646\u0629', 'Henna night', '\u0623\u0644\u0648\u0627\u0646 \u062f\u0627\u0641\u0626\u0629 \u0645\u0646 \u0627\u0644\u0628\u0631\u062a\u0642\u0627\u0644\u064a \u0648\u0627\u0644\u0630\u0647\u0628\u064a \u0648\u0627\u0644\u0623\u062d\u0645\u0631 \u0628\u062e\u0644\u0641\u064a\u0629 \u0627\u062d\u062a\u0641\u0627\u0644\u064a\u0629.', 'Warm oranges, golds and reds in a festive backdrop.', 'poppy-backdrop'],
+  ['bridal', '\u062d\u0641\u0644 \u0627\u0644\u0639\u0631\u0648\u0633 \u0627\u0644\u0645\u0642\u0628\u0644\u0629', 'Bridal shower', '\u0648\u0631\u0648\u062f \u0648\u0631\u062f\u064a\u0629 \u0648\u062e\u0644\u0641\u064a\u0629 \u0644\u0644\u0635\u0648\u0631 \u0645\u0639 \u0627\u0644\u0635\u062f\u064a\u0642\u0627\u062a.', 'Pink blooms and a photo backdrop for the girls.', 's00'],
+  ['birthday', '\u0623\u0639\u064a\u0627\u062f \u0627\u0644\u0645\u064a\u0644\u0627\u062f', 'Birthdays', '\u0623\u0644\u0648\u0627\u0646 \u0645\u0631\u062d\u0629 \u0648\u0634\u0643\u0644 \u062a\u062d\u0628\u064a\u0646\u0647 \u0644\u0644\u0637\u0627\u0648\u0644\u0629 \u0648\u0627\u0644\u0643\u0639\u0643\u0629 \u0648\u0631\u0643\u0646 \u0627\u0644\u0635\u0648\u0631.', 'Playful colour, with the table, the cake and a photo corner.', 'balloon-corner'],
+  ['baby', '\u0627\u0633\u062a\u0642\u0628\u0627\u0644 \u0645\u0648\u0644\u0648\u062f \u0648\u0627\u0644\u0633\u0628\u0648\u0639', 'Baby welcome', '\u0623\u0644\u0648\u0627\u0646 \u0628\u0627\u0633\u062a\u064a\u0644 \u0646\u0627\u0639\u0645\u0629 \u0648\u0632\u0647\u0648\u0631 \u062e\u0641\u064a\u0641\u0629 \u062a\u0631\u062d\u0628 \u0628\u0627\u0644\u0642\u0627\u062f\u0645 \u0627\u0644\u062c\u062f\u064a\u062f.', 'Soft pastels and light blooms that welcome the new arrival.', 'peony-peach'],
+  ['graduation', '\u062d\u0641\u0644\u0627\u062a \u0627\u0644\u062a\u062e\u0631\u062c', 'Graduations', '\u0623\u0644\u0648\u0627\u0646 \u0645\u0634\u0631\u0642\u0629 \u0648\u062e\u0644\u0641\u064a\u0629 \u062a\u062d\u0645\u0644 \u0627\u0633\u0645 \u0627\u0644\u062e\u0631\u064a\u062c\u0629 \u0644\u0644\u0635\u0648\u0631 \u0627\u0644\u062a\u0630\u0643\u0627\u0631\u064a\u0629.', 'Bright colours and a backdrop carrying the graduate name for keepsake photos.', 'dahlia-yellow'],
+  ['store', '\u0627\u0641\u062a\u062a\u0627\u062d \u0627\u0644\u0645\u062d\u0644\u0627\u062a', 'Store openings', '\u0645\u062f\u062e\u0644 \u0644\u0627 \u064a\u064f\u0646\u0633\u0649 \u0648\u0648\u0631\u0648\u062f \u0639\u0645\u0644\u0627\u0642\u0629 \u0639\u0644\u0649 \u0627\u0644\u0648\u0627\u062c\u0647\u0629 \u062a\u062c\u0630\u0628 \u0627\u0644\u0645\u0627\u0631\u0629.', 'An unforgettable entrance and giant blooms on the frontage that draw passers-by.', 'welcome-display'],
+  ['brand', '\u0625\u0637\u0644\u0627\u0642 \u0627\u0644\u0639\u0644\u0627\u0645\u0627\u062a \u0648\u0627\u0644\u0641\u0639\u0627\u0644\u064a\u0627\u062a', 'Brand launches & events', '\u062e\u0644\u0641\u064a\u0627\u062a \u0648\u0645\u0646\u0635\u0627\u062a \u0628\u0647\u0648\u064a\u0629 \u0627\u0644\u0639\u0644\u0627\u0645\u0629 \u0648\u0623\u0644\u0648\u0627\u0646\u0647\u0627.', 'Backdrops and stages in the brand identity and colours.', 'stage-purple'],
+  ['photo', '\u062c\u0644\u0633\u0627\u062a \u0627\u0644\u062a\u0635\u0648\u064a\u0631', 'Photoshoots', '\u0642\u0637\u0639 \u062a\u0639\u0637\u064a \u0627\u0644\u0635\u0648\u0631\u0629 \u0645\u0642\u064a\u0627\u0633\u0627\u064b \u0648\u062d\u0643\u0627\u064a\u0629.', 'Pieces that give a picture scale and a story.', 'pink-yellow-car'],
+  ['ramadan', '\u0631\u0645\u0636\u0627\u0646 \u0648\u0627\u0644\u0623\u0639\u064a\u0627\u062f', 'Ramadan & Eid', '\u0623\u062c\u0648\u0627\u0621 \u062f\u0627\u0641\u0626\u0629 \u0644\u0644\u0645\u0627\u0626\u062f\u0629 \u0648\u0644\u0644\u0627\u0633\u062a\u0642\u0628\u0627\u0644 \u0648\u0644\u0644\u0645\u062f\u062e\u0644.', 'A warm atmosphere for the table, the welcome and the entrance.', 's14'],
+  ['mother', '\u0639\u064a\u062f \u0627\u0644\u0623\u0645 \u0648\u0627\u0644\u0647\u062f\u0627\u064a\u0627', 'Mother day & gifts', '\u0647\u062f\u064a\u0629 \u062a\u0628\u0642\u0649 \u0648\u0644\u0627 \u062a\u0630\u0628\u0644: \u0632\u0647\u0631\u0629 \u0648\u0631\u0642\u064a\u0629 \u0628\u062d\u062c\u0645 \u062a\u0632\u064a\u0646 \u0627\u0644\u063a\u0631\u0641\u0629.', 'A gift that stays and never wilts: a paper bloom sized to dress a room.', 'bouquet-held'],
+  ['salon', '\u0627\u0644\u0635\u0627\u0644\u0648\u0646\u0627\u062a \u0648\u0627\u0644\u0628\u0648\u062a\u064a\u0643\u0627\u062a', 'Salons & boutiques', '\u062a\u0632\u064a\u064a\u0646 \u062f\u0627\u0626\u0645 \u0623\u0648 \u0645\u0648\u0633\u0645\u064a \u0644\u0644\u0648\u0627\u062c\u0647\u0629 \u0648\u0627\u0644\u0627\u0633\u062a\u0642\u0628\u0627\u0644 \u0648\u0631\u0643\u0646 \u0627\u0644\u0635\u0648\u0631.', 'Permanent or seasonal dressing for the front, the reception and the photo corner.', 'cascade-yellow-white'],
+  ['balcony', 'البلكونات والمنازل', 'Balconies & homes', 'زهور لا تحتاج ريّاً ولا تذبل، لزاوية مميزة في البيت أو البلكونة.', 'Flowers that need no watering and never wilt, for a signature corner at home or on the balcony.', 'garden-mix'],
+];
+
+const STYLES = [
+  ['arch', 'الأقواس الزهرية', 'Floral arches', 'قوس يؤطر العروسين أو المدخل، بأزهار عملاقة على جانبيه.', 'An arch that frames the couple or the entrance, with giant blooms at its sides.', 'garden-installation'],
+  ['backdrop', 'خلفيات الجدران', 'Backdrop walls', 'جدار كامل من الأزهار لركن الصور أو منصة الكوشة.', 'A full wall of flowers for the photo corner or the kosha stage.', 'wall-white-bloom'],
+  ['standing', 'الأزهار الواقفة', 'Free-standing giants', 'ساق وقاعدة قابلة للفك وزهرة بحجم الإنسان، تقف وحدها في أي زاوية.', 'A stem, a detachable base and a human-sized bloom that stands alone in any corner.', 'peony-pink-tall'],
+  ['entrance', 'مداخل متقابلة', 'Entrance pairs', 'زوج متناظر من الأزهار الطويلة على جانبي الباب.', 'A symmetrical pair of tall blooms either side of the door.', 'lily-orange-backdrop'],
+  ['corner', 'ركن الصور', 'Photo corners', 'خلفية صغيرة مغلقة بأرضية خضراء ومساحة للوقوف.', 'A small enclosed setting with a green floor and room to stand.', 'corner-colorful'],
+  ['cascade', 'شلالات الأزهار', 'Floral cascades', 'تدفق من الأزهار من الأعلى إلى الأرض، قطعة مسرحية.', 'A flow of flowers from above to the ground, a theatrical piece.', 'cascade-yellow-white'],
+  ['stage', 'تأطير المنصات', 'Stage framing', 'أزهار على حافة المنصة أو خلف المتحدث.', 'Flowers along the stage edge or behind the speaker.', 'stage-purple'],
+  ['table', 'مراكز الطاولات', 'Table centrepieces', 'أحجام صغيرة ومتوسطة للمائدة، بنفس لغة القطع الكبيرة.', 'Small and medium pieces for the table, in the same language as the large ones.', 's14'],
+  ['bouquet', 'الباقات', 'Bouquets', 'باقة يد لا تذبل، تبقى ذكرى بعد المناسبة.', 'A hand bouquet that never wilts and stays as a keepsake.', 'bouquet-held'],
+  ['hanging', 'المعلّقات', 'Hanging pieces', 'أزهار معلقة من السقف أو من الحبال لمساحات بسقف عالٍ.', 'Flowers hung from the ceiling or strings, for high-ceilinged spaces.', 'poppy-pink-strings'],
+];
+
+// ---------- pages ----------
+function homeLux(c) {
+  const { T, lang, settings } = c;
+  const featured = db.prepare('SELECT * FROM products WHERE visible=1 AND featured=1 ORDER BY sort LIMIT 3').all();
+  const body = `
+<section class="lhero"><div class="wrap lhero-in"><div class="lhero-t"><p class="kick">${T('استوديو الزهور الورقية العملاقة', 'Giant paper-flower atelier')}</p>
+<h1>${T('أزهار تُصاغ <em>بيدٍ تعرف الفخامة</em>', 'Flowers shaped by <em>hands that know luxury</em>')}</h1>
+<p class="lead">${T('نصنع ورودًا عملاقة من ورق الكريب الإيطالي وفوم EVA، قطعةً قطعة، لتكون لحظتك أجمل ما يُرى وأبقى ما يُذكر. إيجار وتصميم خاص وتنسيق كامل للمناسبات في القاهرة والجيزة.', 'We make giant flowers from Italian crepe paper and EVA foam, piece by piece, so your moment is the most beautiful thing in the room and the longest remembered. Rental, bespoke design and full styling in Cairo and Giza.')}</p>
+<div class="hero-cta"><a class="btn" href="/consultation">${T('احجزي استشارة', 'Book a consultation')}</a><a class="btn btn-ghost" href="/catalog">${T('تصفحي الألبومات', 'Browse the albums')}</a></div></div>
+<div class="arches" aria-hidden="false"><div class="arch a1">${ph('peony-trio', T('فاوانيا ورقية عملاقة', 'Giant paper peonies'))}</div><div class="arch a2">${ph('poppy-orange-tall', T('خشخاش ورقي برتقالي', 'Orange paper poppies'))}</div><div class="arch a3">${ph('lily-red', T('زنبق ورقي أحمر', 'Red paper lilies'))}</div></div></div></section>
+<div class="band"><div class="wrap band-in"><span>${T('ورق كريب إيطالي وفوم EVA', 'Italian crepe paper and EVA foam')}</span><span>${T('هياكل معدنية وقواعد قابلة للفك', 'Metal frames and detachable bases')}</span><span>${T('ارتفاعات تصل إلى مترين', 'Heights up to two metres')}</span><span>${T('لا ذبول ولا موسم ولا حساسية', 'No wilting, no season, no pollen')}</span></div></div>
+${lux('', head(T('قصتنا', 'Our story'), T('لماذا الورد؟', 'Why flowers?'), T('الورد أول ما نُهديه وآخر ما ننساه.', 'Flowers are the first thing we give and the last we forget.')) + `<div class="split"><p class="lead">${T('الورد الطبيعي جميل ويذبل في يومين. أردنا أن نصنع جمالًا يقف طوال المناسبة، يتحمل الإضاءة والتصوير، ويعود بعدها إلينا لتراه مناسبة أخرى. لذلك نبدأ من الورقة ونصل إلى زهرة بحجم الإنسان.', 'Fresh flowers are beautiful and last two days. We wanted beauty that stands through the whole event, handles lights and cameras, and then comes back to us for another occasion. So we start from a sheet of paper and arrive at a bloom the size of a person.')}</p><p><a class="more-l" href="/story">${T('اقرئي القصة كاملة', 'Read the full story')} ${arrow(lang)}</a></p></div>`)}
+${lux('alt', head(T('المناسبات', 'Occasions'), T('لكل مناسبة لمستها', 'Every occasion, its own touch')) + `<div class="ocg">${OCC.slice(0, 6).map(o => `<a class="occ-c" href="/occasions#${o[0]}">${/^s\d\d$/.test(o[5]) || o[5] ? ph(o[5], T(o[1], o[2])) : ''}<span>${T(o[1], o[2])}</span></a>`).join('')}</div><p class="more"><a href="/occasions">${T('كل المناسبات وأنماط التنسيق', 'All occasions and arrangement styles')} ${arrow(lang)}</a></p>`)}
+${lux('', head(T('موسوعة الورد', 'Flower encyclopedia'), T('أكثر من عشرين زهرة، ولكلٍّ سبب', 'Over twenty flowers, each with a reason'), T('الألوان المتاحة وسبب اختيار كل زهرة.', 'The colours on offer and why you would choose each.')) + `<div class="gl">${FLOWERS.slice(0, 8).map(f => flowerCard(c, f)).join('')}</div><p class="more"><a href="/flowers">${T('كل الزهور', 'All flowers')} ${arrow(lang)}</a></p>`)}
+${lux('alt', head(T('المجموعة', 'The collection'), T('قطع جاهزة للإيجار', 'Pieces ready to rent'), T('أمثلة بأسعار تجريبية، والصور الحالية رسومات توضيحية حتى تضيف الاستوديو صورها.', 'Sample pieces at launch prices. Current images are illustrations until the studio adds its own photos.')) + `<div class="feat">${featured.map((p, i) => productCard(c, p, { big: i === 0 })).join('')}</div><p class="more"><a href="/collection">${T('المجموعة كاملة', 'Full collection')} ${arrow(lang)}</a></p>`)}
+${lux('', head(T('الألبومات', 'Albums'), T('من الكتالوج', 'From the catalogue')) + `<div class="mason">${['garden-installation', 'poppy-white', 'peony-burgundy', 'lily-peach', 'stage-purple', 'poppy-red-trio'].map(n => ph(n, T('زهور ورقية عملاقة', 'Giant paper flowers'))).join('')}</div><p class="more"><a href="/catalog">${T('كل الألبومات', 'All albums')} ${arrow(lang)}</a></p>`)}
+<section class="sec custom lux-custom"><div class="wrap split"><div><p class="kick">Custom Floral Design</p><h2>${T('تصميم خاص لمساحتك', 'Bespoke design for your space')}</h2><p class="lead">${T('للبيع أو للصالونات أو للبلكونات أو كهدية. أخبرينا بالمكان واللون والمقاس ونرسم لك القطعة.', 'For sale, for salons, balconies or as a gift. Tell us the space, colour and size and we draw the piece for you.')}</p><a class="btn" href="/custom">${T('اكتشفي التصميم الخاص', 'Explore bespoke design')}</a></div>
+<div class="mini">${ph('poppy-orange-close', T('تفصيل وردة ورقية', 'Paper bloom detail'))}${ph('peony-rose-pink', T('فاوانيا وردية', 'Pink peony'))}</div></div></section>
+<section class="cta-final lux-cta"><div class="wrap"><p class="kick light">${T('ابدئي الحكاية', 'Begin the story')}</p><h2>${T('استشارة قصيرة، وتصور واضح لمناسبتك', 'A short consultation, a clear picture of your event')}</h2><a class="btn btn-light" href="/consultation">${T('احجزي استشارتك', 'Book your consultation')}</a> <a class="btn btn-outline-light" href="/booking">${T('أو ابدئي طلب حجز', 'or start a booking request')}</a></div></section>`;
+  return layout(c, { body, bodyClass: 'home luxe' });
+}
+
+function flowerCard(c, f) {
+  const { T } = c;
+  const [k, ar, en, hex, car, cen, wa_, we, img] = f;
+  return `<article class="fl" id="${k}">${img ? ph(img, T(ar, en)) : `<div class="fl-g" style="background:${hex[0]}22">${glyph(hex[0], 9)}${glyph(hex[1] || hex[0], 6)}</div>`}
+<div class="fl-b"><h3>${T(ar, en)}${c.lang === 'en' ? '' : ` <small>${en}</small>`}</h3><div class="dots">${hex.map(h => `<i style="background:${h}"></i>`).join('')}</div><p class="fl-c">${T(car, cen)}</p><p><b>${T('لماذا تختارينها؟', 'Why choose it?')}</b> ${T(wa_, we)}</p></div></article>`;
+}
+
+function pFlowers(c) {
+  const { T } = c;
+  const body = phead('FLOWER ENCYCLOPEDIA', T('موسوعة الورد', 'Flower encyclopedia'), T('كل زهرة نصنعها بالألوان التي تناسبها، مع سبب اختيارها. الألوان قابلة للتعديل في التصميم الخاص.', 'Every flower we make, in the colours that suit it, with the reason to choose it. Colours are adjustable in bespoke design.')) +
+    `<div class="wrap"><div class="gl">${FLOWERS.map(f => flowerCard(c, f)).join('')}</div><p class="fine">${T('الصور المرجعية للشكل العام فقط. تصاميم الاستوديو تُضاف مع أول ألبوم.', 'Reference photos show the general look only. The studio own designs are added with the first album.')}</p><div class="cta-row"><a class="btn" href="/design">${T('صممي بالزهور التي اخترتِ', 'Design with your flowers')}</a></div></div>`;
+  return layout(c, { title: T('موسوعة الورد', 'Flowers'), body, bodyClass: 'luxe' });
+}
+
+function pOccasions(c) {
+  const { T } = c;
+  const body = phead('OCCASIONS & STYLES', T('مناسبات وأنماط تنسيق', 'Occasions & arrangement styles'), T('اختاري المناسبة ثم النمط. وما لا تجدينه هنا نصممه لكِ.', 'Pick the occasion, then the style. Anything you do not find here we design for you.')) +
+    `<div class="wrap">${head(T('المناسبات', 'Occasions'), T('خمس عشرة مناسبة', 'Fifteen occasions'))}<div class="oc">${OCC.map(o => `<article class="oc-c" id="${o[0]}">${ph(o[5], T(o[1], o[2]))}<div><h3>${T(o[1], o[2])}</h3><p>${T(o[3], o[4])}</p><a href="/design">${T('صممي لهذه المناسبة', 'Design for this occasion')} ${arrow(c.lang)}</a></div></article>`).join('')}</div>
+${head(T('أنماط التنسيق', 'Arrangement styles'), T('عشرة أنماط', 'Ten styles'))}<div class="oc">${STYLES.map(o => `<article class="oc-c" id="${o[0]}">${ph(o[5], T(o[1], o[2]))}<div><h3>${T(o[1], o[2])}</h3><p>${T(o[3], o[4])}</p></div></article>`).join('')}</div></div>`;
+  return layout(c, { title: T('المناسبات', 'Occasions'), body, bodyClass: 'luxe' });
+}
+
+function pStory(c) {
+  const { T } = c;
+  const adds = [
+    [T('الزفاف والخطوبة', 'Weddings & engagements'), T('نضيف الارتفاع والمشهد: أقواس وممرات وخلفية تحمل الصور.', 'We add height and scene: arches, aisles and a backdrop that carries the photos.')],
+    [T('الافتتاحات والعلامات', 'Openings & brands'), T('نضيف الهوية: ألوان العلامة وقطعة تتحول إلى توقيع المكان.', 'We add identity: the brand colours and a piece that becomes the signature of the place.')],
+    [T('الأعياد والمناسبات العائلية', 'Birthdays & family occasions'), T('نضيف الدفء والمرح وركن صور يريده الجميع.', 'We add warmth, play and a photo corner everyone wants.')],
+    [T('البيوت والبلكونات', 'Homes & balconies'), T('نضيف قطعة تبقى بلا ري ولا ذبول.', 'We add a piece that stays with no watering and no wilting.')],
+  ];
+  const body = phead('OUR STORY', T('قصتنا: لماذا الورد؟', 'Our story: why flowers?'), T('الورد لغة لا تحتاج ترجمة.', 'Flowers are a language that needs no translation.')) +
+    `<div class="wrap story"><div class="split"><div><h2>${T('من الورقة إلى الحضور', 'From paper to presence')}</h2><p>${T('بدأنا من سؤال بسيط: لماذا يذبل أجمل ما في المناسبة بعد يومين؟ فاخترنا الورق. ورق كريب إيطالي نطويه ونشكله بتلة بتلة، وفوم EVA للأوراق والتفاصيل، على هيكل معدني بقاعدة تفك للنقل.', 'We started from a simple question: why does the most beautiful part of an event wilt in two days? So we chose paper. Italian crepe paper folded and shaped petal by petal, EVA foam for leaves and details, on a metal frame with a base that comes apart for transport.')}</p><p>${T('وبالنسبة للورد تحديدًا، هو الزهرة التي يفهمها الجميع: حب وفخامة وبدايات. وحولها نبني الباقة الكاملة: الفاوانيا والخشخاش والزنبق والداليا وغيرها.', 'And the rose in particular is the flower everyone understands: love, luxury and beginnings. Around it we build the full palette: peonies, poppies, lilies, dahlias and more.')}</p></div>
+<div class="mini">${ph('peony-burgundy', T('فاوانيا عنابية', 'Burgundy peonies'))}${ph('poppy-yellow', T('خشخاش أصفر', 'Yellow poppy'))}</div></div>
+${head(T('ماذا نضيف لكل مناسبة؟', 'What we add to each occasion'), T('نضيف ما ينقص المكان', 'We add what the place is missing'))}<div class="adds">${adds.map(([a, b]) => `<div><h3>${a}</h3><p>${b}</p></div>`).join('')}</div>
+<div class="cta-row"><a class="btn" href="/consultation">${T('احجزي استشارة', 'Book a consultation')}</a></div></div>`;
+  return layout(c, { title: T('قصتنا', 'Our story'), body, bodyClass: 'luxe' });
+}
+
+const ALBUMS = [
+  ['peonies', 'الفاوانيا', 'Peonies', ['peony-trio', 'peony-burgundy', 'peony-pink-tall', 'peony-magenta', 'peony-orange', 'peony-peach', 'peony-purple', 'peony-lawn', 'peony-red-garden', 'peony-rose-pink']],
+  ['poppies', 'الخشخاش', 'Poppies', ['poppy-pair', 'poppy-orange-tall', 'poppy-white', 'poppy-red-close', 'poppy-yellow', 'poppy-orange-close', 'poppy-crimson', 'poppy-red-trio', 'poppy-bouquet', 'poppy-orange-garden']],
+  ['lilies', 'الزنبق والكركديه', 'Lilies & hibiscus', ['lily-peach', 'lily-red', 'lily-orange-backdrop', 'hibiscus-red', 'hollyhock-pink', 'lisianthus-purple', 'dahlia-yellow', 'cosmos-window']],
+  ['installations', 'التركيبات والخلفيات', 'Installations & backdrops', ['garden-installation', 'garden-mix', 'cascade-yellow-white', 'stage-purple', 'poppy-backdrop', 'wall-white-bloom', 'corner-colorful', 'flower-tower', 'welcome-display', 'pink-yellow-car']],
+];
+function pCatalog(c) {
+  const { T } = c;
+  const body = phead('CATALOGUE & ALBUMS', T('الكتالوج والألبومات', 'Catalogue & albums'), T('ألبومات حسب نوع الزهرة والتركيب. الصور الحالية مرجعية وتُستبدل بأعمال الاستوديو.', 'Albums by flower type and installation. Current photos are references and will be replaced by the studio own work.')) +
+    `<div class="wrap"><nav class="tabs">${ALBUMS.map(a => `<a href="#${a[0]}">${T(a[1], a[2])}</a>`).join('')}</nav>${ALBUMS.map(a => `<section id="${a[0]}" class="alb">${head(T('ألبوم', 'Album'), T(a[1], a[2]))}<div class="mason">${a[3].map(n => ph(n, T(a[1], a[2]))).join('')}</div></section>`).join('')}</div>`;
+  return layout(c, { title: T('الألبومات', 'Albums'), body, bodyClass: 'luxe' });
+}
+
+function pWork(c) {
+  const { T } = c;
+  const gallery = db.prepare('SELECT * FROM gallery ORDER BY id DESC').all();
+  const body = phead('OUR WORK', T('أعمالنا المنجزة', 'Our completed work'), T('هنا تُنشر أعمالنا الحقيقية مع تاريخها ونوع مناسبتها، بعد موافقة أصحابها.', 'Our real work is published here with its date and occasion type, with the clients consent.')) +
+    `<div class="wrap">${gallery.length ? `<div class="gal gal-lg">${gallery.map(g => `<figure><img src="/uploads/public/${esc(g.file)}" alt="${esc(c.lang === 'en' ? g.title_en : g.title_ar)}" loading="lazy"><figcaption>${esc(c.lang === 'en' ? g.title_en : g.title_ar)}</figcaption></figure>`).join('')}</div>` : `<div class="empty"><p><b>${T('سيُضاف أول ألبوم قريبًا.', 'The first album is coming soon.')}</b></p><p>${T('لا نعرض هنا أعمالًا لم ننفذها. إلى أن تصل صور الاستوديو، شاهدي ألبومات الإلهام المرجعية.', 'We do not show work we have not done. Until the studio photos arrive, see the reference inspiration albums.')}</p><a class="btn" href="/catalog">${T('ألبومات الإلهام', 'Inspiration albums')}</a></div>`}
+<div class="mason ref-row">${['garden-installation', 'stage-purple', 'cascade-yellow-white', 'poppy-backdrop'].map(n => ph(n, T('صورة مرجعية', 'Reference'))).join('')}</div><p class="fine">${T('الصور أعلاه مرجعية للإلهام وليست أعمال الاستوديو، وستُستبدل.', 'The images above are inspiration references, not studio work, and will be replaced.')}</p></div>`;
+  return layout(c, { title: T('أعمالنا', 'Our work'), body, bodyClass: 'luxe' });
+}
+
+function pPartners(c) {
+  const { T } = c;
+  const slots = [T('قاعات الأفراح', 'Wedding venues'), T('المصورون', 'Photographers'), T('منسقو المناسبات', 'Event planners'), T('المحلات والعلامات', 'Shops & brands')];
+  const body = phead('PARTNERS', T('شركاؤنا', 'Our partners'), T('نبني شبكة من القاعات والمصورين والمنسقين نعمل معهم.', 'We are building a network of venues, photographers and planners to work with.')) +
+    `<div class="wrap"><div class="pslots">${slots.map(s => `<div class="pslot"><span aria-hidden="true">✿</span><h3>${s}</h3><p>${T('مكان شريك قادم', 'Partner slot, coming')}</p></div>`).join('')}</div><p class="lead">${T('لم نعلن عن شركاء بعد، وسيُكتب اسم كل شريك هنا بعد الاتفاق معه.', 'No partners are announced yet. Each partner name will be added here after we agree with them.')}</p>
+<div class="cta-row"><a class="btn" href="/consultation">${T('تقدمي كشريك', 'Become a partner')}</a></div></div>`;
+  return layout(c, { title: T('شركاؤنا', 'Partners'), body, bodyClass: 'luxe' });
+}
+
+function pCustom(c) {
+  const { T } = c;
+  const U = [
+    ['sale', T('للبيع', 'For sale'), T('قطعة تُصنع لك وتبقى ملكك: لغرفة أو واجهة أو هدية.', 'A piece made for you to keep: for a room, a window or a gift.'), 'peony-trio'],
+    ['salon', T('للصالونات والمحلات', 'For salons & shops'), T('واجهة أو ركن استقبال بهويتك وألوانك.', 'A frontage or reception corner in your identity and colours.'), 'welcome-display'],
+    ['balcony', T('للبلكونات والمنازل', 'For balconies & homes'), T('زهور لا تحتاج ريّاً ولا تتأثر بالموسم.', 'Flowers that need no watering and ignore the season.'), 'garden-mix'],
+    ['gift', T('للهدايا', 'As gifts'), T('زهرة ورقية بحجم يملأ الغرفة، هدية لا تذبل.', 'A paper bloom sized to fill a room, a gift that never wilts.'), 'bouquet-held'],
+  ];
+  const body = phead('BESPOKE DESIGN', T('التصميم الخاص', 'Bespoke design'), T('أخبرينا ما تتخيلين ونرسمه ونصنعه.', 'Tell us what you imagine and we draw and make it.')) +
+    `<div class="wrap"><div class="oc">${U.map(u => `<article class="oc-c" id="${u[0]}">${ph(u[3], u[1])}<div><h3>${u[1]}</h3><p>${u[2]}</p></div></article>`).join('')}</div>
+<p class="lead">${T('ما يحتاج تقييمًا يدويًا (مقاس خاص أو ألوان خاصة أو تركيب) لا نعطيه سعرًا نهائيًا قبل المراجعة.', 'Anything that needs manual assessment (special size, colours or installation) gets no final price before review.')}</p><div class="cta-row"><a class="btn" href="/design">${T('ابدئي التصميم', 'Start designing')}</a><a class="btn btn-ghost" href="/consultation">${T('أو احجزي استشارة', 'or book a consultation')}</a></div></div>`;
+  return layout(c, { title: T('التصميم الخاص', 'Bespoke design'), body, bodyClass: 'luxe' });
+}
+
+function pConsult(c) {
+  const { T, settings } = c;
+  const waNum = settings.whatsapp_number;
+  const st = [T('تخبرينا بالمناسبة والموعد والمكان.', 'You tell us the occasion, date and venue.'), T('نراجع الأفكار والألوان والمقاسات معك.', 'We go through ideas, colours and sizes with you.'), T('نرسل تصورًا مبدئيًا وتقديرًا للتكلفة.', 'We send an initial concept and a cost estimate.'), T('تقررين، ولا التزام قبل عرض السعر.', 'You decide, with no commitment before the quotation.')];
+  const body = phead('CONSULTATION', T('احجزي استشارة', 'Book a consultation'), T('جلسة قصيرة نتعرف فيها على مناسبتك قبل أي التزام.', 'A short session to understand your event before any commitment.')) +
+    `<div class="wrap"><ol class="journey">${st.map((s, i) => `<li><span class="jn">0${i + 1}</span><span class="jline" aria-hidden="true"></span><div><h3>${s}</h3></div></li>`).join('')}</ol>
+<div class="note"><p>${T('الاستشارة تتم عبر نموذج التصميم: اختاري الخدمة "تصميم خاص" واذكري أنك تريدين استشارة في الملاحظات، وسنحدد معك موعد الجلسة. لا يؤخذ أي دفع عبر الموقع.', 'Consultations go through the design form: choose the "bespoke" service and say in the notes that you want a consultation, and we will set a session time with you. No payment is taken on the site.')}</p></div>
+<div class="cta-row"><a class="btn" href="/design">${T('ابدئي الطلب', 'Start the request')}</a>${waNum ? `<a class="btn btn-ghost" href="${wa(waNum, T('مرحباً أزهار دِثَار، أريد حجز استشارة.', 'Hello Azhar Dithar, I would like to book a consultation.'))}" rel="noopener">${T('واتساب', 'WhatsApp')}</a>` : ''}</div></div>`;
+  return layout(c, { title: T('الاستشارة', 'Consultation'), body, bodyClass: 'luxe' });
+}
+
+function pPolicies(c) {
+  const { T } = c;
+  const S = [
+    ['store', T('سياسة المتجر', 'Store policy'), [
+      T('الطلب ليس حجزًا مؤكدًا. يصبح مؤكدًا بعد مراجعة الفريق وقبول عرض السعر وتسجيل العربون.', 'A request is not a confirmed booking. It is confirmed after team review, acceptance of the quotation and the deposit being recorded.'),
+      T('الأسعار المنشورة تجريبية وقابلة للتغيير. السعر النهائي يُكتب في عرض السعر.', 'Published prices are launch prices and may change. The final price is written in the quotation.'),
+      T('الإلغاء واسترداد العربون وفق ما يُكتب في عرض السعر قبل أي دفع.', 'Cancellation and deposit refunds follow the quotation, written before any payment.'),
+      T('تُفحص القطع عند التسليم والاستلام، ويُخصم أي تلف ناتج عن الاستخدام من التأمين بعد توضيحه لك.', 'Pieces are inspected at delivery and collection. Damage caused during use is deducted from the insurance after being explained to you.')]],
+    ['platform', T('سياسة المنصة', 'Platform policy'), [
+      T('الموقع لا يستقبل أي دفع ولا بيانات بطاقات.', 'The site takes no payment and no card data.'),
+      T('نحفظ فقط ما يلزم لتنفيذ الطلب: الاسم والهاتف وتفاصيل المناسبة والعنوان.', 'We store only what is needed to fulfil the request: name, phone, event details and address.'),
+      T('لا نبيع بياناتك ولا نشاركها إلا مع من يلزم للتوصيل والتركيب.', 'We do not sell your data and share it only with whoever is needed for delivery and installation.'),
+      T('صور الألبومات الحالية مرجعية للإلهام، وليست أعمال الاستوديو، وستُستبدل.', 'The current album photos are inspiration references, not studio work, and will be replaced.')]],
+  ];
+  const body = phead('POLICIES', T('سياسة المتجر والمنصة', 'Store & platform policy'), T('نكتب الشروط بوضوح قبل أن تحتاجي إليها.', 'We write the terms clearly before you need them.')) +
+    `<div class="wrap trust"><nav class="toc"><a href="#store">${T('سياسة المتجر', 'Store policy')}</a><a href="#platform">${T('سياسة المنصة', 'Platform policy')}</a><a href="/disputes">${T('حل النزاعات', 'Dispute resolution')}</a><a href="/trust">${T('الإيجار والتأمين والتوصيل', 'Rental, insurance, delivery')}</a><a href="/credits">${T('مصادر الصور', 'Photo credits')}</a></nav><div>${S.map(([id, t, ls]) => `<section id="${id}"><h2>${t}</h2><ul>${ls.map(x => `<li>${x}</li>`).join('')}</ul></section>`).join('')}<p class="fine">${T('هذه صيغة أولية يعتمدها الاستوديو قبل الإطلاق الرسمي.', 'This is a first draft the studio confirms before the official launch.')}</p></div></div>`;
+  return layout(c, { title: T('السياسات', 'Policies'), body, bodyClass: 'luxe' });
+}
+
+function pDisputes(c) {
+  const { T } = c;
+  const st = [
+    [T('تحدثي معنا أولًا', 'Talk to us first'), T('أخبرينا بالمشكلة برقم الطلب، وغالبًا نحلها في نفس اليوم.', 'Tell us the problem with your order reference. We usually fix it the same day.')],
+    [T('شكوى مكتوبة', 'A written complaint'), T('أرسلي وصفًا وصورًا خلال 48 ساعة من التسليم أو الاستلام.', 'Send a description and photos within 48 hours of delivery or collection.')],
+    [T('المراجعة', 'Review'), T('نراجع الحالة والصور وسجل الطلب ونرد خلال ثلاثة أيام عمل.', 'We review the case, photos and order record and reply within three working days.')],
+    [T('الحل', 'Resolution'), T('إصلاح القطعة أو استبدالها أو خصم أو رد جزء من المبلغ، بحسب الحالة.', 'Repair, replacement, a discount or a partial refund, depending on the case.')],
+    [T('إن لم نتفق', 'If we do not agree'), T('يمكن الاستعانة بوسيط محايد يتفق عليه الطرفان قبل أي إجراء آخر.', 'A neutral mediator agreed by both sides can be used before any other step.')],
+  ];
+  const body = phead('DISPUTE RESOLUTION', T('حل النزاعات', 'Dispute resolution'), T('خطوات واضحة وعادلة إن حدث خلاف.', 'Clear, fair steps if a disagreement happens.')) +
+    `<div class="wrap"><ol class="journey">${st.map(([a, b], i) => `<li><span class="jn">0${i + 1}</span><span class="jline" aria-hidden="true"></span><div><h3>${a}</h3><p>${b}</p></div></li>`).join('')}</ol><p class="fine">${T('هذه صيغة أولية يعتمدها الاستوديو قبل الإطلاق الرسمي.', 'This is a first draft the studio confirms before the official launch.')}</p><div class="cta-row"><a class="btn btn-ghost" href="/track">${T('تتبعي طلبك', 'Track your order')}</a></div></div>`;
+  return layout(c, { title: T('حل النزاعات', 'Disputes'), body, bodyClass: 'luxe' });
+}
+
+function pCredits(c) {
+  const { T } = c;
+  const body = phead('PHOTO CREDITS', T('مصادر الصور', 'Photo credits'), T('كل صورة على الموقع معلّمة: "مرجعية" أو "معاينة". كلها مؤقتة.', 'Every photo on the site is labelled: "reference" or "preview". All are temporary.')) +
+    `<div class="wrap"><section><h2>${T('صور مرجعية', 'Reference photos')}</h2><p>${T('صور زهور ورقية عملاقة جمعتها صاحبة الاستوديو كمرجع للإلهام. ليست أعمال الاستوديو، وستُحذف عند وصول الألبوم الخاص.', 'Giant paper-flower photos the studio owner collected as inspiration. They are not studio work and will be removed when the studio own album arrives.')}</p></section>
+<section><h2>${T('صور معاينة مجانية', 'Free preview stock')}</h2><p>${T('صور باقات وزفاف من ويكيميديا كومنز بترخيص CC0 أو ملكية عامة، للمعاينة فقط.', 'Bouquet and wedding photos from Wikimedia Commons under CC0 or public domain, for preview only.')}</p><ul class="cr">${CREDITS.map(x => `<li><img src="/assets/stock/${x.file}" alt="" loading="lazy"><span>${esc(x.title)}<br>${esc(x.author)} · ${esc(x.license)}<br><a href="${esc(x.page)}" rel="noopener">${T('الصفحة الأصلية', 'Source page')}</a></span></li>`).join('')}</ul></section></div>`;
+  return layout(c, { title: T('مصادر الصور', 'Credits'), body, bodyClass: 'luxe' });
+}
+
+const LUXE = { home: homeLux, flowers: pFlowers, occasions: pOccasions, story: pStory, catalog: pCatalog, work: pWork, partners: pPartners, custom: pCustom, consultation: pConsult, policies: pPolicies, disputes: pDisputes, credits: pCredits };
+
+module.exports = { LUXE, ctx, layout, home: homeLux, collection, compare, product, pricing, howItWorks, journal, trust, faq, design, booking, success, track, notFound, productImages, money, wa, TYPES };
 
 };
 __defs["admin"]=function(module,exports,require){
@@ -1235,6 +1576,8 @@ function go(path) { location.href = BASE + path; }
 async function routePublic(p, q) {
   var lang = langOf(); var c = V.ctx({ pathname: p }, lang); c.qs = new URLSearchParams(q).toString(); var m;
   if (p === '/') return V.home(c);
+  var LX = { '/occasions': 'occasions', '/flowers': 'flowers', '/catalog': 'catalog', '/story': 'story', '/custom': 'custom', '/consultation': 'consultation', '/work': 'work', '/partners': 'partners', '/policies': 'policies', '/disputes': 'disputes', '/credits': 'credits' };
+  if (LX[p]) return V.LUXE[LX[p]](c);
   if (p === '/collection') return V.collection(c, q);
   if (p === '/compare') { var g = function (s) { return s && db.prepare('SELECT * FROM products WHERE slug=? AND visible=1').get(s); }; return V.compare(c, g(q.a), g(q.b)); }
   if ((m = /^\/product\/([a-z0-9-]+)$/.exec(p))) { var pr = db.prepare('SELECT * FROM products WHERE slug=? AND visible=1').get(m[1]); return pr ? V.product(c, pr) : V.notFound(c); }
