@@ -418,7 +418,7 @@ ${noindex ? '<meta name="robots" content="noindex,nofollow">' : ''}
 <meta property="og:title" content="${esc(fullTitle)}"><meta property="og:description" content="${esc(description)}"><meta property="og:type" content="website"><meta property="og:image" content="${SITE}/art/hero.svg">
 <meta name="theme-color" content="#F4EBDD"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/naskh.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="/css/fonts.css"><link rel="stylesheet" href="/css/style.css?v=3"><link rel="stylesheet" href="/css/luxe.css?v=1795825624632">${extraHead}</head>
+<link rel="stylesheet" href="/css/fonts.css"><link rel="stylesheet" href="/css/style.css?v=3"><link rel="stylesheet" href="/css/luxe.css?v=1795826251002">${extraHead}</head>
 <body class="${bodyClass}"${settings.bg_url ? ` style="--bgimg:url('${esc(settings.bg_url)}')"` : ''}><a class="skip" href="#main">${T('انتقلي إلى المحتوى', 'Skip to content')}</a>
 <header class="hdr" id="hdr"><div class="wrap hdr-in">
 <a class="brand" href="/" aria-label="AZHAR DITHAR">${settings.logo_url ? `<img class="brand-logo" src="${esc(settings.logo_url)}" alt="AZHAR DITHAR">` : logoMark()}<span class="brand-t"><b>AZHAR DITHAR</b><i>أزهار دِثَار</i></span></a>
@@ -963,7 +963,7 @@ const THEMES = [
   "season": "spring",
   "paper": "#F7F4EC",
   "ink": "#2B3A30",
-  "accent": "#5E7A60",
+  "accent": "#556e56",
   "accent2": "#C9A89B",
   "band": "#A9B58F",
   "dark": "#2E4034"
@@ -975,7 +975,7 @@ const THEMES = [
   "season": "spring",
   "paper": "#FBF3F0",
   "ink": "#4A2B33",
-  "accent": "#B9657A",
+  "accent": "#aa4c64",
   "accent2": "#E8B9B0",
   "band": "#E9C6C3",
   "dark": "#5A2D3B"
@@ -987,7 +987,7 @@ const THEMES = [
   "season": "spring",
   "paper": "#F6F3F8",
   "ink": "#35304A",
-  "accent": "#7B63A8",
+  "accent": "#745ba3",
   "accent2": "#BFA9D6",
   "band": "#CFC3E3",
   "dark": "#3D3359"
@@ -999,7 +999,7 @@ const THEMES = [
   "season": "summer",
   "paper": "#FFF6EC",
   "ink": "#4A3027",
-  "accent": "#D9774F",
+  "accent": "#b25028",
   "accent2": "#F2B98F",
   "band": "#F4C9A8",
   "dark": "#5B3326"
@@ -1011,7 +1011,7 @@ const THEMES = [
   "season": "summer",
   "paper": "#FFFAEB",
   "ink": "#3E3414",
-  "accent": "#B8860B",
+  "accent": "#8e6809",
   "accent2": "#E7C04F",
   "band": "#EBD37A",
   "dark": "#4A3C10"
@@ -1023,7 +1023,7 @@ const THEMES = [
   "season": "summer",
   "paper": "#FFF7EE",
   "ink": "#3D2A1E",
-  "accent": "#D9531E",
+  "accent": "#ba471b",
   "accent2": "#F0A04B",
   "band": "#F3B77A",
   "dark": "#4A2412"
@@ -1047,7 +1047,7 @@ const THEMES = [
   "season": "autumn",
   "paper": "#FBF2E8",
   "ink": "#43291A",
-  "accent": "#B5601F",
+  "accent": "#a3561c",
   "accent2": "#E0A15F",
   "band": "#E3B98A",
   "dark": "#4D2D14"
@@ -1347,7 +1347,7 @@ const THEMES=[
   "season": "spring",
   "paper": "#F7F4EC",
   "ink": "#2B3A30",
-  "accent": "#5E7A60",
+  "accent": "#556e56",
   "accent2": "#C9A89B",
   "band": "#A9B58F",
   "dark": "#2E4034"
@@ -1359,7 +1359,7 @@ const THEMES=[
   "season": "spring",
   "paper": "#FBF3F0",
   "ink": "#4A2B33",
-  "accent": "#B9657A",
+  "accent": "#aa4c64",
   "accent2": "#E8B9B0",
   "band": "#E9C6C3",
   "dark": "#5A2D3B"
@@ -1371,7 +1371,7 @@ const THEMES=[
   "season": "spring",
   "paper": "#F6F3F8",
   "ink": "#35304A",
-  "accent": "#7B63A8",
+  "accent": "#745ba3",
   "accent2": "#BFA9D6",
   "band": "#CFC3E3",
   "dark": "#3D3359"
@@ -1383,7 +1383,7 @@ const THEMES=[
   "season": "summer",
   "paper": "#FFF6EC",
   "ink": "#4A3027",
-  "accent": "#D9774F",
+  "accent": "#b25028",
   "accent2": "#F2B98F",
   "band": "#F4C9A8",
   "dark": "#5B3326"
@@ -1395,7 +1395,7 @@ const THEMES=[
   "season": "summer",
   "paper": "#FFFAEB",
   "ink": "#3E3414",
-  "accent": "#B8860B",
+  "accent": "#8e6809",
   "accent2": "#E7C04F",
   "band": "#EBD37A",
   "dark": "#4A3C10"
@@ -1407,7 +1407,7 @@ const THEMES=[
   "season": "summer",
   "paper": "#FFF7EE",
   "ink": "#3D2A1E",
-  "accent": "#D9531E",
+  "accent": "#ba471b",
   "accent2": "#F0A04B",
   "band": "#F3B77A",
   "dark": "#4A2412"
@@ -1431,7 +1431,7 @@ const THEMES=[
   "season": "autumn",
   "paper": "#FBF2E8",
   "ink": "#43291A",
-  "accent": "#B5601F",
+  "accent": "#a3561c",
   "accent2": "#E0A15F",
   "band": "#E3B98A",
   "dark": "#4D2D14"
