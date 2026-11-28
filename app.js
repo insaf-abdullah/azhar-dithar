@@ -390,8 +390,12 @@ const money = (n, lang) => (lang === 'en' ? '' : '') + Number(n).toLocaleString(
 const wa = (num, text) => `https://wa.me/${String(num).replace(/\D/g, '')}?text=${encodeURIComponent(text)}`;
 
 function ctx(req, lang) {
-  const T = (ar, en) => (lang === 'en' ? en : ar);
-  return { lang, T, dir: lang === 'en' ? 'ltr' : 'rtl', path: req.pathname, settings: allSettings() };
+  const settings = allSettings();
+  const pj = k => { try { return JSON.parse(settings[k] || '{}') || {}; } catch (e) { return {}; } };
+  const oa = pj('texts_ar'), oe = pj('texts_en');
+  const clean = s => String(s).replace(/<\s*script[\s\S]*?<\s*\/\s*script\s*>/gi, '').replace(/\son\w+\s*=/gi, ' data-x=').replace(/javascript:/gi, '');
+  const T = (ar, en) => (lang === 'en' ? (oe[en] !== undefined ? clean(oe[en]) : en) : (oa[ar] !== undefined ? clean(oa[ar]) : ar));
+  return { lang, T, dir: lang === 'en' ? 'ltr' : 'rtl', path: req.pathname, settings };
 }
 
 function productImages(p) {
@@ -408,16 +412,16 @@ function layout(c, { title, desc, body, bodyClass = '', extraHead = '', noindex 
   const other = lang === 'en' ? 'ar' : 'en';
   const fullTitle = title ? `${title} | ${T('أزهار دِثَار', 'Azhar Dithar')}` : T('أزهار دِثَار | ورود عملاقة للإيجار وتنسيق المناسبات', 'Azhar Dithar | Giant floral art rentals & event styling');
   const description = desc || T('ورود عملاقة مصنوعة يدوياً من ورق كريب إيطالي وفوم EVA للإيجار في القاهرة والجيزة، مع تصميم مخصص وتنسيق للمناسبات.', 'Handmade giant flowers from Italian crepe paper and EVA foam, available to rent in Cairo and Giza, with bespoke design and event styling.');
-  return `<!doctype html><html lang="${lang}" dir="${dir}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  return `<!doctype html><html lang="${lang}" dir="${dir}" data-theme="${esc(settings.theme || 'sage')}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(fullTitle)}</title><meta name="description" content="${esc(description)}">
 ${noindex ? '<meta name="robots" content="noindex,nofollow">' : ''}
 <meta property="og:title" content="${esc(fullTitle)}"><meta property="og:description" content="${esc(description)}"><meta property="og:type" content="website"><meta property="og:image" content="${SITE}/art/hero.svg">
 <meta name="theme-color" content="#F4EBDD"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="/fonts/IBMPlexSansArabic-400-normal.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="/css/fonts.css"><link rel="stylesheet" href="/css/style.css?v=3"><link rel="stylesheet" href="/css/luxe.css?v=4">${extraHead}</head>
-<body class="${bodyClass}"><a class="skip" href="#main">${T('انتقلي إلى المحتوى', 'Skip to content')}</a>
+<link rel="preload" href="/fonts/naskh.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="/css/fonts.css"><link rel="stylesheet" href="/css/style.css?v=3"><link rel="stylesheet" href="/css/luxe.css?v=1795825624632">${extraHead}</head>
+<body class="${bodyClass}"${settings.bg_url ? ` style="--bgimg:url('${esc(settings.bg_url)}')"` : ''}><a class="skip" href="#main">${T('انتقلي إلى المحتوى', 'Skip to content')}</a>
 <header class="hdr" id="hdr"><div class="wrap hdr-in">
-<a class="brand" href="/" aria-label="AZHAR DITHAR">${logoMark()}<span class="brand-t"><b>AZHAR DITHAR</b><i>أزهار دِثَار</i></span></a>
+<a class="brand" href="/" aria-label="AZHAR DITHAR">${settings.logo_url ? `<img class="brand-logo" src="${esc(settings.logo_url)}" alt="AZHAR DITHAR">` : logoMark()}<span class="brand-t"><b>AZHAR DITHAR</b><i>أزهار دِثَار</i></span></a>
 <nav class="nav" id="nav" aria-label="${T('التنقل الرئيسي', 'Main navigation')}">${nav.map(([h, l]) => `<a href="${h}"${c.path === h || (h !== '/' && c.path.startsWith(h + '/')) ? ' aria-current="page"' : ''}>${l}</a>`).join('')}<a href="/track">${T('تتبعي طلبك', 'Track order')}</a></nav>
 <div class="hdr-act"><a class="lang" href="/lang/${other}?next=${encodeURIComponent(c.path === '/lang' ? '/' : (c.qs ? c.path + '?' + c.qs : c.path))}" hreflang="${other}">${lang === 'en' ? 'العربية' : 'EN'}</a>
 <a class="cartlink" href="/booking" aria-label="${T('سلة الحجز', 'Booking basket')}"><span class="cart-ic" aria-hidden="true">◇</span><span class="cart-n" id="cartN" hidden>0</span></a>
@@ -951,6 +955,152 @@ const CREDITS = [
   "page": "https://commons.wikimedia.org/wiki/File:The_Bouquet_(Unsplash).jpg"
  }
 ];
+const THEMES = [
+ {
+  "id": "sage",
+  "ar": "حديقة المريمية",
+  "en": "Sage Garden",
+  "season": "spring",
+  "paper": "#F7F4EC",
+  "ink": "#2B3A30",
+  "accent": "#5E7A60",
+  "accent2": "#C9A89B",
+  "band": "#A9B58F",
+  "dark": "#2E4034"
+ },
+ {
+  "id": "blush",
+  "ar": "فاوانيا وردية",
+  "en": "Blush Peony",
+  "season": "spring",
+  "paper": "#FBF3F0",
+  "ink": "#4A2B33",
+  "accent": "#B9657A",
+  "accent2": "#E8B9B0",
+  "band": "#E9C6C3",
+  "dark": "#5A2D3B"
+ },
+ {
+  "id": "hydrangea",
+  "ar": "هيدرانجيا بنفسجية",
+  "en": "Lilac Hydrangea",
+  "season": "spring",
+  "paper": "#F6F3F8",
+  "ink": "#35304A",
+  "accent": "#7B63A8",
+  "accent2": "#BFA9D6",
+  "band": "#CFC3E3",
+  "dark": "#3D3359"
+ },
+ {
+  "id": "lily",
+  "ar": "زنبق الشروق",
+  "en": "Lily Sunrise",
+  "season": "summer",
+  "paper": "#FFF6EC",
+  "ink": "#4A3027",
+  "accent": "#D9774F",
+  "accent2": "#F2B98F",
+  "band": "#F4C9A8",
+  "dark": "#5B3326"
+ },
+ {
+  "id": "dahlia",
+  "ar": "داليا ذهبية",
+  "en": "Golden Dahlia",
+  "season": "summer",
+  "paper": "#FFFAEB",
+  "ink": "#3E3414",
+  "accent": "#B8860B",
+  "accent2": "#E7C04F",
+  "band": "#EBD37A",
+  "dark": "#4A3C10"
+ },
+ {
+  "id": "poppy",
+  "ar": "خشخاش الشمس",
+  "en": "Sun Poppy",
+  "season": "summer",
+  "paper": "#FFF7EE",
+  "ink": "#3D2A1E",
+  "accent": "#D9531E",
+  "accent2": "#F0A04B",
+  "band": "#F3B77A",
+  "dark": "#4A2412"
+ },
+ {
+  "id": "crimson",
+  "ar": "قرمزي الخريف",
+  "en": "Autumn Crimson",
+  "season": "autumn",
+  "paper": "#FAF1EC",
+  "ink": "#3B1F1C",
+  "accent": "#A52A2A",
+  "accent2": "#D98B6A",
+  "band": "#D9A48F",
+  "dark": "#4A1C1C"
+ },
+ {
+  "id": "rust",
+  "ar": "فاوانيا الصدأ",
+  "en": "Rust Peony",
+  "season": "autumn",
+  "paper": "#FBF2E8",
+  "ink": "#43291A",
+  "accent": "#B5601F",
+  "accent2": "#E0A15F",
+  "band": "#E3B98A",
+  "dark": "#4D2D14"
+ },
+ {
+  "id": "plum",
+  "ar": "غسق الخوخ الأرجواني",
+  "en": "Plum Dusk",
+  "season": "autumn",
+  "paper": "#F7F0F5",
+  "ink": "#3A2236",
+  "accent": "#7F3F7A",
+  "accent2": "#C28BBC",
+  "band": "#D3B0CE",
+  "dark": "#4A2548"
+ },
+ {
+  "id": "wine",
+  "ar": "كاميليا الشتاء",
+  "en": "Winter Camellia",
+  "season": "winter",
+  "paper": "#F7EFEF",
+  "ink": "#2F1A1D",
+  "accent": "#7A1F34",
+  "accent2": "#C98A96",
+  "band": "#D7AAB2",
+  "dark": "#3F1420"
+ },
+ {
+  "id": "orchid",
+  "ar": "أوركيد ثلجي",
+  "en": "Snow Orchid",
+  "season": "winter",
+  "paper": "#FAFAF8",
+  "ink": "#26282B",
+  "accent": "#6D6A75",
+  "accent2": "#C7B8A3",
+  "band": "#DAD6CF",
+  "dark": "#2C2E33"
+ },
+ {
+  "id": "rose",
+  "ar": "ندى الورد",
+  "en": "Rose Dew",
+  "season": "winter",
+  "paper": "#FBF1F1",
+  "ink": "#3A1218",
+  "accent": "#B3133D",
+  "accent2": "#E58BA0",
+  "band": "#E8B5BF",
+  "dark": "#4A0F1E"
+ }
+];
 const phSrc = (n) => (/^s\d\d$/.test(n) ? `/assets/stock/${n}.jpg` : `/assets/own/${n}.jpg`);
 const ph = (n, alt, cls = '') => `<figure class="ph ${/^s\d\d$/.test(n) ? 'ph-stock' : 'ph-ref'} ${cls}"><img src="${phSrc(n)}" alt="${esc(alt)}" loading="lazy"><i class="ph-b">${/^s\d\d$/.test(n) ? '\u0645\u0639\u0627\u064a\u0646\u0629' : '\u0635\u0648\u0631\u0629 \u0645\u0631\u062c\u0639\u064a\u0629'}</i></figure>`;
 const glyph = (hex, n = 8) => { let p = ''; for (let i = 0; i < n; i++) p += `<ellipse cx="50" cy="28" rx="11" ry="24" transform="rotate(${i * 360 / n} 50 50)" fill="${hex}" fill-opacity=".78"/>`; return `<svg viewBox="0 0 100 100" class="gly" aria-hidden="true">${p}<circle cx="50" cy="50" r="9" fill="#F6F0E4" fill-opacity=".9"/></svg>`; };
@@ -1020,21 +1170,30 @@ const STYLES = [
 function homeLux(c) {
   const { T, lang, settings } = c;
   const featured = db.prepare('SELECT * FROM products WHERE visible=1 AND featured=1 ORDER BY sort LIMIT 3').all();
+  const hero = settings.hero_url || '/assets/own/garden-installation.jpg';
+  const offers = [
+    [T('تأجير الزهور العملاقة', 'Giant flower rental'), T('قطع جاهزة بارتفاعات حتى مترين، بقواعد قابلة للفك، تصل إلى مكانك وتعود بعد مناسبتك.', 'Ready pieces up to two metres tall, with detachable bases, delivered to your venue and collected after your event.'), 'peony-trio', '/collection'],
+    [T('تصميم خاص', 'Bespoke design'), T('نرسم زهرتك: النوع واللون والمقاس، للبيع أو للصالونات أو البلكونات أو كهدية.', 'We draw your flower: type, colour and size, for sale, salons, balconies or as a gift.'), 'poppy-orange-close', '/custom'],
+    [T('تنسيق المناسبات', 'Event styling'), T('خلفيات وممرات ومداخل وركن صور، بتنسيق متكامل من التصميم إلى التركيب.', 'Backdrops, aisles, entrances and photo corners, styled from design to installation.'), 'garden-installation', '/occasions'],
+  ];
   const body = `
-<section class="lhero"><div class="wrap lhero-in"><div class="lhero-t"><p class="kick">${T('استوديو الزهور الورقية العملاقة', 'Giant paper-flower atelier')}</p>
-<h1>${T('أزهار تُصاغ <em>بيدٍ تعرف الفخامة</em>', 'Flowers shaped by <em>hands that know luxury</em>')}</h1>
-<p class="lead">${T('نصنع ورودًا عملاقة من ورق الكريب الإيطالي وفوم EVA، قطعةً قطعة، لتكون لحظتك أجمل ما يُرى وأبقى ما يُذكر. إيجار وتصميم خاص وتنسيق كامل للمناسبات في القاهرة والجيزة.', 'We make giant flowers from Italian crepe paper and EVA foam, piece by piece, so your moment is the most beautiful thing in the room and the longest remembered. Rental, bespoke design and full styling in Cairo and Giza.')}</p>
-<div class="hero-cta"><a class="btn" href="/consultation">${T('احجزي استشارة', 'Book a consultation')}</a><a class="btn btn-ghost" href="/catalog">${T('تصفحي الألبومات', 'Browse the albums')}</a></div></div>
-<div class="arches" aria-hidden="false"><div class="arch a1">${ph('peony-trio', T('فاوانيا ورقية عملاقة', 'Giant paper peonies'))}</div><div class="arch a2">${ph('poppy-orange-tall', T('خشخاش ورقي برتقالي', 'Orange paper poppies'))}</div><div class="arch a3">${ph('lily-red', T('زنبق ورقي أحمر', 'Red paper lilies'))}</div></div></div></section>
-<div class="band"><div class="wrap band-in"><span>${T('ورق كريب إيطالي وفوم EVA', 'Italian crepe paper and EVA foam')}</span><span>${T('هياكل معدنية وقواعد قابلة للفك', 'Metal frames and detachable bases')}</span><span>${T('ارتفاعات تصل إلى مترين', 'Heights up to two metres')}</span><span>${T('لا ذبول ولا موسم ولا حساسية', 'No wilting, no season, no pollen')}</span></div></div>
-${lux('', head(T('قصتنا', 'Our story'), T('لماذا الورد؟', 'Why flowers?'), T('الورد أول ما نُهديه وآخر ما ننساه.', 'Flowers are the first thing we give and the last we forget.')) + `<div class="split"><p class="lead">${T('الورد الطبيعي جميل ويذبل في يومين. أردنا أن نصنع جمالًا يقف طوال المناسبة، يتحمل الإضاءة والتصوير، ويعود بعدها إلينا لتراه مناسبة أخرى. لذلك نبدأ من الورقة ونصل إلى زهرة بحجم الإنسان.', 'Fresh flowers are beautiful and last two days. We wanted beauty that stands through the whole event, handles lights and cameras, and then comes back to us for another occasion. So we start from a sheet of paper and arrive at a bloom the size of a person.')}</p><p><a class="more-l" href="/story">${T('اقرئي القصة كاملة', 'Read the full story')} ${arrow(lang)}</a></p></div>`)}
-${lux('alt', head(T('المناسبات', 'Occasions'), T('لكل مناسبة لمستها', 'Every occasion, its own touch')) + `<div class="ocg">${OCC.slice(0, 6).map(o => `<a class="occ-c" href="/occasions#${o[0]}">${/^s\d\d$/.test(o[5]) || o[5] ? ph(o[5], T(o[1], o[2])) : ''}<span>${T(o[1], o[2])}</span></a>`).join('')}</div><p class="more"><a href="/occasions">${T('كل المناسبات وأنماط التنسيق', 'All occasions and arrangement styles')} ${arrow(lang)}</a></p>`)}
-${lux('', head(T('موسوعة الورد', 'Flower encyclopedia'), T('أكثر من عشرين زهرة، ولكلٍّ سبب', 'Over twenty flowers, each with a reason'), T('الألوان المتاحة وسبب اختيار كل زهرة.', 'The colours on offer and why you would choose each.')) + `<div class="gl">${FLOWERS.slice(0, 8).map(f => flowerCard(c, f)).join('')}</div><p class="more"><a href="/flowers">${T('كل الزهور', 'All flowers')} ${arrow(lang)}</a></p>`)}
-${lux('alt', head(T('المجموعة', 'The collection'), T('قطع جاهزة للإيجار', 'Pieces ready to rent'), T('أمثلة بأسعار تجريبية، والصور الحالية رسومات توضيحية حتى تضيف الاستوديو صورها.', 'Sample pieces at launch prices. Current images are illustrations until the studio adds its own photos.')) + `<div class="feat">${featured.map((p, i) => productCard(c, p, { big: i === 0 })).join('')}</div><p class="more"><a href="/collection">${T('المجموعة كاملة', 'Full collection')} ${arrow(lang)}</a></p>`)}
-${lux('', head(T('الألبومات', 'Albums'), T('من الكتالوج', 'From the catalogue')) + `<div class="mason">${['garden-installation', 'poppy-white', 'peony-burgundy', 'lily-peach', 'stage-purple', 'poppy-red-trio'].map(n => ph(n, T('زهور ورقية عملاقة', 'Giant paper flowers'))).join('')}</div><p class="more"><a href="/catalog">${T('كل الألبومات', 'All albums')} ${arrow(lang)}</a></p>`)}
-<section class="sec custom lux-custom"><div class="wrap split"><div><p class="kick">Custom Floral Design</p><h2>${T('تصميم خاص لمساحتك', 'Bespoke design for your space')}</h2><p class="lead">${T('للبيع أو للصالونات أو للبلكونات أو كهدية. أخبرينا بالمكان واللون والمقاس ونرسم لك القطعة.', 'For sale, for salons, balconies or as a gift. Tell us the space, colour and size and we draw the piece for you.')}</p><a class="btn" href="/custom">${T('اكتشفي التصميم الخاص', 'Explore bespoke design')}</a></div>
-<div class="mini">${ph('poppy-orange-close', T('تفصيل وردة ورقية', 'Paper bloom detail'))}${ph('peony-rose-pink', T('فاوانيا وردية', 'Pink peony'))}</div></div></section>
-<section class="cta-final lux-cta"><div class="wrap"><p class="kick light">${T('ابدئي الحكاية', 'Begin the story')}</p><h2>${T('استشارة قصيرة، وتصور واضح لمناسبتك', 'A short consultation, a clear picture of your event')}</h2><a class="btn btn-light" href="/consultation">${T('احجزي استشارتك', 'Book your consultation')}</a> <a class="btn btn-outline-light" href="/booking">${T('أو ابدئي طلب حجز', 'or start a booking request')}</a></div></section>`;
+<section class="hero2" style="--hero:url('${esc(hero)}')"><div class="hero2-in"><p class="kick light">${T('استوديو الزهور الورقية العملاقة', 'Giant paper-flower atelier')}</p>
+<h1>${T('حيث تصبح الأزهار فنًّا', 'Where flowers become art')}</h1>
+<p>${T('ورود عملاقة مصنوعة يدويًا من ورق الكريب الإيطالي، لمناسباتك في القاهرة والجيزة.', 'Giant handmade flowers from Italian crepe paper, for your occasions in Cairo and Giza.')}</p>
+<a class="btn btn-light" href="/consultation">${T('احجزي استشارة', 'Book a consultation')}</a><a class="tl-link" href="/catalog">${T('تصفحي الألبومات', 'Browse albums')}</a></div></section>
+<div class="band"><div class="wrap band-in"><span>${T('ورق كريب إيطالي وفوم EVA', 'Italian crepe paper and EVA foam')}</span><span>${T('هياكل معدنية وقواعد قابلة للفك', 'Metal frames and detachable bases')}</span><span>${T('ارتفاعات تصل إلى مترين', 'Heights up to two metres')}</span><span>${T('لا ذبول ولا موسم', 'No wilting, no season')}</span></div></div>
+${lux('', `<div class="statement"><p class="kick">${T('عن الاستوديو', 'About the atelier')}</p><h2>${T('زهور تشكّل إحساس اليوم، لا شكله فقط', 'Flowers that shape how the day feels, not just how it looks')}</h2><span class="orn" aria-hidden="true">\u2740</span><p>${T('نبدأ من ورقة ونصل إلى زهرة بحجم الإنسان. كل قطعة تُطوى وتُشكَّل بتلةً بتلة بيد الاستوديو.', 'We start from a sheet of paper and arrive at a bloom the size of a person. Every piece is folded and shaped petal by petal by the atelier.')}</p><a class="more-l" href="/story">${T('قصتنا', 'Our story')} ${arrow(lang)}</a></div>`)}
+${lux('alt', head(T('ما نقدمه', 'What we offer'), T('ثلاث طرق لتزيين لحظتك', 'Three ways to dress your moment')) + `<div class="offer">${offers.map(o => `<div>${ph(o[2], o[0])}<h3>${o[0]}</h3><p>${o[1]}</p><a class="more-l" href="${o[3]}">${T('اعرفي أكثر', 'Learn more')} ${arrow(lang)}</a></div>`).join('')}</div>`)}
+<section class="sec bandsec"><div class="wrap">${ph('poppy-white', T('خشخاش أبيض', 'White poppy'))}<div class="bm"><p class="kick">${T('بصمتنا', 'Our signature')}</p><h2>${T('حيث تصنع الأزهار حضورًا', 'Where flowers make a statement')}</h2><p>${T('قطعة واحدة كبيرة تكفي لتتحول الزاوية إلى مشهد.', 'One large piece is enough to turn a corner into a scene.')}</p><a class="btn" href="/flowers">${T('موسوعة الورد', 'Flower encyclopedia')}</a></div>${ph('lily-red', T('زنبق أحمر', 'Red lily'))}</div></section>
+<section class="consult"><div class="consult-card"><p class="kick">${T('الخطوة الأولى', 'The first step')}</p><h2>${T('استفسار واستشارة أولية', 'Inquire and initial consultation')}</h2><span class="orn" aria-hidden="true">\u2740</span><p>${T('أخبرينا عن مناسبتك، ونرد بتصور مبدئي وتقدير للتكلفة، دون أي التزام.', 'Tell us about your event and we reply with an initial concept and a cost estimate, with no commitment.')}</p><a class="btn" href="/consultation">${T('احجزي استشارتك', 'Book your consultation')}</a></div></section>
+${lux('', `<div class="split">${ph('garden-mix', T('تنسيق حديقة', 'Garden styling'))}<div><p class="kick">${T('خدمة كاملة', 'Full service')}</p><h2>${T('تنسيق مناسبات متكامل', 'Full-service event styling')}</h2><p>${T('من الفكرة إلى التركيب والاستلام: نصمم ونصنع ونوصل ونركّب، وأنتِ تستمتعين بمناسبتك.', 'From idea to installation and collection: we design, make, deliver and install, while you enjoy your event.')}</p><p><a class="btn" href="/occasions">${T('المناسبات والأنماط', 'Occasions and styles')}</a></p></div></div>`)}
+${lux('alt', head(T('الألبومات', 'Albums'), T('من الكتالوج', 'From the catalogue')) + `<div class="mosaic">${['stage-purple', 'peony-burgundy', 'poppy-red-trio', 'lily-peach', 'cascade-yellow-white'].map(n => ph(n, T('زهور ورقية عملاقة', 'Giant paper flowers'))).join('')}</div><p class="more" style="text-align:center"><a href="/catalog">${T('كل الألبومات', 'All albums')} ${arrow(lang)}</a></p>`)}
+${lux('', head(T('المجموعة', 'The collection'), T('قطع جاهزة للإيجار', 'Pieces ready to rent'), T('أمثلة بأسعار تجريبية. الصور الحالية رسومات توضيحية حتى يضيف الاستوديو صوره.', 'Sample pieces at launch prices. Current images are illustrations until the atelier adds its photos.')) + `<div class="feat">${featured.map((p, i) => productCard(c, p, { big: i === 0 })).join('')}</div><p class="more"><a href="/collection">${T('المجموعة كاملة', 'Full collection')} ${arrow(lang)}</a></p>`)}
+${lux('alt', head(T('موسوعة الورد', 'Flower encyclopedia'), T('كل زهرة ولها سبب', 'Every flower has a reason')) + `<div class="gl">${FLOWERS.slice(0, 4).map(f => flowerCard(c, f)).join('')}</div><p class="more" style="text-align:center"><a href="/flowers">${T('كل الزهور', 'All flowers')} ${arrow(lang)}</a></p>`)}
+${lux('', `<div class="split"><div><p class="kick">${T('ماذا نضيف لكل مناسبة', 'What we add to every occasion')}</p><h2>${T('احكي لنا قصتك', 'Tell us your story')}</h2><p>${T('الزفاف يحتاج الارتفاع والمشهد، والافتتاح يحتاج الهوية، وعيد الميلاد يحتاج المرح. نضيف ما ينقص المكان.', 'A wedding needs height and scene, an opening needs identity, a birthday needs play. We add what the place is missing.')}</p><a class="more-l" href="/story">${T('اقرئي المزيد', 'Read more')} ${arrow(lang)}</a></div><div class="mini">${ph('peony-rose-pink', T('فاوانيا وردية', 'Pink peony'))}${ph('poppy-yellow', T('خشخاش أصفر', 'Yellow poppy'))}</div></div>`)}
+${lux('alt', head(T('المناسبات', 'Occasions'), T('زهور لكل مناسبة', 'Flowers for every occasion')) + `<ul class="olist">${OCC.map(o => `<li><a href="/occasions#${o[0]}">${T(o[1], o[2])} <span aria-hidden="true">${arrow(lang)}</span></a></li>`).join('')}</ul>`)}
+${lux('', head(T('شركاؤنا', 'Partners'), T('نبني شبكة شركاء', 'Building a partner network')) + `<div class="pslots">${[T('قاعات', 'Venues'), T('مصورون', 'Photographers'), T('منسقو مناسبات', 'Planners'), T('علامات', 'Brands'), T('صالونات', 'Salons')].map(s => `<div class="pslot"><span aria-hidden="true">\u273f</span><h3>${s}</h3><p>${T('قريبًا', 'Coming')}</p></div>`).join('')}</div>`)}
+<section class="cta-final"><div class="wrap"><p class="kick light">${T('ابدئي الحكاية', 'Begin the story')}</p><h2>${T('استشارة قصيرة، وتصور واضح لمناسبتك', 'A short consultation, a clear picture of your event')}</h2><a class="btn btn-light" href="/consultation">${T('احجزي استشارتك', 'Book your consultation')}</a> <a class="btn btn-outline-light" href="/booking">${T('أو ابدئي طلب حجز', 'or start a booking request')}</a></div></section>`;
   return layout(c, { body, bodyClass: 'home luxe' });
 }
 
@@ -1173,13 +1332,160 @@ function pCredits(c) {
   return layout(c, { title: T('مصادر الصور', 'Credits'), body, bodyClass: 'luxe' });
 }
 
-const LUXE = { home: homeLux, flowers: pFlowers, occasions: pOccasions, story: pStory, catalog: pCatalog, work: pWork, partners: pPartners, custom: pCustom, consultation: pConsult, policies: pPolicies, disputes: pDisputes, credits: pCredits };
+const LUXE = { THEMES, home: homeLux, flowers: pFlowers, occasions: pOccasions, story: pStory, catalog: pCatalog, work: pWork, partners: pPartners, custom: pCustom, consultation: pConsult, policies: pPolicies, disputes: pDisputes, credits: pCredits };
 
 module.exports = { LUXE, ctx, layout, home: homeLux, collection, compare, product, pricing, howItWorks, journal, trust, faq, design, booking, success, track, notFound, productImages, money, wa, TYPES };
 
 };
 __defs["admin"]=function(module,exports,require){
 'use strict';
+const THEMES=[
+ {
+  "id": "sage",
+  "ar": "حديقة المريمية",
+  "en": "Sage Garden",
+  "season": "spring",
+  "paper": "#F7F4EC",
+  "ink": "#2B3A30",
+  "accent": "#5E7A60",
+  "accent2": "#C9A89B",
+  "band": "#A9B58F",
+  "dark": "#2E4034"
+ },
+ {
+  "id": "blush",
+  "ar": "فاوانيا وردية",
+  "en": "Blush Peony",
+  "season": "spring",
+  "paper": "#FBF3F0",
+  "ink": "#4A2B33",
+  "accent": "#B9657A",
+  "accent2": "#E8B9B0",
+  "band": "#E9C6C3",
+  "dark": "#5A2D3B"
+ },
+ {
+  "id": "hydrangea",
+  "ar": "هيدرانجيا بنفسجية",
+  "en": "Lilac Hydrangea",
+  "season": "spring",
+  "paper": "#F6F3F8",
+  "ink": "#35304A",
+  "accent": "#7B63A8",
+  "accent2": "#BFA9D6",
+  "band": "#CFC3E3",
+  "dark": "#3D3359"
+ },
+ {
+  "id": "lily",
+  "ar": "زنبق الشروق",
+  "en": "Lily Sunrise",
+  "season": "summer",
+  "paper": "#FFF6EC",
+  "ink": "#4A3027",
+  "accent": "#D9774F",
+  "accent2": "#F2B98F",
+  "band": "#F4C9A8",
+  "dark": "#5B3326"
+ },
+ {
+  "id": "dahlia",
+  "ar": "داليا ذهبية",
+  "en": "Golden Dahlia",
+  "season": "summer",
+  "paper": "#FFFAEB",
+  "ink": "#3E3414",
+  "accent": "#B8860B",
+  "accent2": "#E7C04F",
+  "band": "#EBD37A",
+  "dark": "#4A3C10"
+ },
+ {
+  "id": "poppy",
+  "ar": "خشخاش الشمس",
+  "en": "Sun Poppy",
+  "season": "summer",
+  "paper": "#FFF7EE",
+  "ink": "#3D2A1E",
+  "accent": "#D9531E",
+  "accent2": "#F0A04B",
+  "band": "#F3B77A",
+  "dark": "#4A2412"
+ },
+ {
+  "id": "crimson",
+  "ar": "قرمزي الخريف",
+  "en": "Autumn Crimson",
+  "season": "autumn",
+  "paper": "#FAF1EC",
+  "ink": "#3B1F1C",
+  "accent": "#A52A2A",
+  "accent2": "#D98B6A",
+  "band": "#D9A48F",
+  "dark": "#4A1C1C"
+ },
+ {
+  "id": "rust",
+  "ar": "فاوانيا الصدأ",
+  "en": "Rust Peony",
+  "season": "autumn",
+  "paper": "#FBF2E8",
+  "ink": "#43291A",
+  "accent": "#B5601F",
+  "accent2": "#E0A15F",
+  "band": "#E3B98A",
+  "dark": "#4D2D14"
+ },
+ {
+  "id": "plum",
+  "ar": "غسق الخوخ الأرجواني",
+  "en": "Plum Dusk",
+  "season": "autumn",
+  "paper": "#F7F0F5",
+  "ink": "#3A2236",
+  "accent": "#7F3F7A",
+  "accent2": "#C28BBC",
+  "band": "#D3B0CE",
+  "dark": "#4A2548"
+ },
+ {
+  "id": "wine",
+  "ar": "كاميليا الشتاء",
+  "en": "Winter Camellia",
+  "season": "winter",
+  "paper": "#F7EFEF",
+  "ink": "#2F1A1D",
+  "accent": "#7A1F34",
+  "accent2": "#C98A96",
+  "band": "#D7AAB2",
+  "dark": "#3F1420"
+ },
+ {
+  "id": "orchid",
+  "ar": "أوركيد ثلجي",
+  "en": "Snow Orchid",
+  "season": "winter",
+  "paper": "#FAFAF8",
+  "ink": "#26282B",
+  "accent": "#6D6A75",
+  "accent2": "#C7B8A3",
+  "band": "#DAD6CF",
+  "dark": "#2C2E33"
+ },
+ {
+  "id": "rose",
+  "ar": "ندى الورد",
+  "en": "Rose Dew",
+  "season": "winter",
+  "paper": "#FBF1F1",
+  "ink": "#3A1218",
+  "accent": "#B3133D",
+  "accent2": "#E58BA0",
+  "band": "#E8B5BF",
+  "dark": "#4A0F1E"
+ }
+];
+const TEXTS=[["المجموعة","Collection"],["المناسبات","Occasions"],["موسوعة الورد","Flowers"],["الألبومات","Albums"],["قصتنا","Story"],["تصميم خاص","Bespoke"],["الأسعار","Pricing"],["استشارة","Consultation"],["أزهار دِثَار","Azhar Dithar"],["أزهار دِثَار | ورود عملاقة للإيجار وتنسيق المناسبات","Azhar Dithar | Giant floral art rentals & event styling"],["ورود عملاقة مصنوعة يدوياً من ورق كريب إيطالي وفوم EVA للإيجار في القاهرة والجيزة، مع تصميم مخصص وتنسيق للمناسبات.","Handmade giant flowers from Italian crepe paper and EVA foam, available to rent in Cairo and Giza, with bespoke design and event styling."],["انتقلي إلى المحتوى","Skip to content"],["التنقل الرئيسي","Main navigation"],["تتبعي طلبك","Track order"],["سلة الحجز","Booking basket"],["احجزي الآن","Book now"],["القائمة","Menu"],["نصنع للّحظات أزهاراً لا تُنسى.","We make flowers for moments you will not forget."],["استكشفي","Explore"],["الأسئلة الشائعة","FAQ"],["أعمالنا","Our work"],["شركاؤنا","Partners"],["سياسة المتجر والمنصة","Store & platform policy"],["حل النزاعات","Dispute resolution"],["الإيجار والتأمين","Rental & insurance"],["مصادر الصور","Photo credits"],["نخدم","We serve"],["القاهرة الكبرى، مصر","Greater Cairo, Egypt"],["مرحباً أزهار دِثَار، أريد الاستفسار عن الحجز.","Hello Azhar Dithar, I would like to ask about a booking."],["واتساب","WhatsApp"],["الحجز طلب يخضع لمراجعة الفريق ولا يتم الدفع إلكترونياً.","A booking is a request reviewed by our team. No online payment is taken."],["حجز سريع","Quick booking"],["مرحباً أزهار دِثَار، أحتاج مساعدة في الحجز.","Hello Azhar Dithar, I need help with a booking."],["غير متاح حالياً","Currently unavailable"],["متاح في تاريخك","Available on your dates"],["محجوز في هذا التاريخ","Reserved on these dates"],["اختاري التاريخ للتحقق من التوفر","Pick a date to check availability"],["تصميم تجريبي","Sample design"],["سم","cm"],["عرض التفاصيل","View details"],["احجزي هذا التصميم","Book this design"],["قارني","Compare"],["اكتشفي التصاميم","Discover the designs"],["اختاري الورود","Choose your flowers"],["حددي موعد المناسبة","Set the event date"],["أرسلي طلب الحجز","Send your request"],["نستكمل معك التفاصيل والتسعير","We confirm details and pricing"],["تأكيد الحجز والعربون","Confirmation and deposit"],["التجهيز والتوصيل","Preparation and delivery"],["الاستلام بعد المناسبة","Collection after the event"],["وردة عملاقة في مساحة معمارية بأقواس","A giant rose in an arched architectural space"],["تأجير ورود عملاقة وتنسيق مناسبات","Giant floral art rental & event styling"],["ليست مجرد أزهار...<br><em>إنها تفاصيل تصنع ذاكرة.</em>","Not just flowers…<br><em>details that make a memory.</em>"],["اكتشفي مجموعتنا","Discover our collection"],["صممي تجربتك","Design your experience"],["صناعة يدوية من ورق كريب إيطالي وفوم EVA","Handmade from Italian crepe paper and EVA foam"],["هياكل معدنية وقواعد قابلة للفك والنقل","Metal frames and detachable, portable bases"],["ارتفاعات تصل إلى مترين","Heights up to two metres"],["الطلب لا يصبح حجزاً إلا بتأكيد الفريق","A request becomes a booking only when our team confirms"],["المجموعة المختارة","Featured collection"],["قطع تقف وحدها","Pieces that stand alone"],["كل تصميم صُنع ليكون عنصراً مركزياً في المكان.","Each design is made to be the focal point of a space."],["عرض المجموعة كاملة","See the full collection"],["طريقة عملنا","How we work"],["من الورق إلى الحضور","From paper to presence"],["نصنع كل وردة يدوياً من ورق كريب إيطالي وفوم EVA، ونثبّتها على هيكل معدني بقاعدة قابلة للفك، لتصل إلى مكان مناسبتك وتُركَّب بسهولة وتعود بعدها إلينا.","Each flower is handmade from Italian crepe paper and EVA foam, mounted on a metal frame with a detachable base, so it arrives at your venue, goes up easily and comes back to us afterwards."],["التصميم","Design"],["نرسم الشكل واللون والمقاس","Shape, colour and size are drawn up"],["الصناعة اليدوية","Handcraft"],["طيّ وتشكيل البتلات واحدة واحدة","Petals folded and shaped one by one"],["الهيكل","Frame"],["هيكل معدني وقاعدة تُفك للنقل","A metal frame and a base that comes apart for transport"],["التسليم","Delivery"],["توصيل وتركيب عند الطلب","Delivery and installation on request"],["الأكثر طلباً","Most requested"],["اختيارات العميلات","Client favourites"],["الترتيب يعتمد على طلبات الحجز المسجلة في النظام.","Ranked by the booking requests recorded in the system."],["مناسبات نصنع لها الأزهار","Occasions we make flowers for"],["صممي وردتك بنفسك","Design your own flowers"],["اختاري المناسبة والألوان والارتفاع والخدمة في سبع خطوات، وتصلك ملخصاً بالتقدير المبدئي. ما يحتاج تقييماً يدوياً لا نعطيه سعراً نهائياً.","Choose the occasion, colours, height and service in seven steps and get a summary with an indicative estimate. Anything that needs a manual assessment never gets a final price."],["ابدئي التصميم","Start designing"],["المناسبة","Occasion"],["الورود","Flowers"],["الألوان","Colours"],["المقاس","Size"],["الخدمة","Service"],["الإلهام","Inspiration"],["الملخص","Summary"],["كيف تتم عملية التأجير؟","How does renting work?"],["ثمان خطوات واضحة","Eight clear steps"],["التفاصيل","Details"],["صور من الأعمال","From our work"],["نضيف هنا صور المناسبات الحقيقية بعد تنفيذها. لا نعرض صوراً لا تخصنا.","Real photos from our events will be added here after each one. We do not show images that are not ours."],["شهادات العميلات","Client words"],["ما قالته عميلاتنا","What clients said"],["مناسبتك تستحق","Your occasion deserves it"],["احجزي موعدك الآن","Reserve your date now"],["أرسلي طلبك، ونراجع التوفر والتفاصيل ونعود إليك بعرض سعر.","Send your request. We check availability and details and come back with a quotation."],["ابدئي طلب الحجز","Start a booking request"],["الكل","All"],["المجموعة","The Collection"],["تصاميم تجريبية قابلة للاستبدال بصور ومخزون حقيقي من لوحة الإدارة. التوفر يُحسب من قاعدة الحجوزات.","Sample designs, replaced with real photos and stock from the admin panel. Availability is calculated from the booking database."],["تصفية المنتجات","Filter products"],["اللون","Colour"],["نوع الزهرة","Flower"],["الارتفاع","Height"],["السعر","Price"],["تاريخ المناسبة","Event date"],["الترتيب","Sort"],["تطبيق","Apply"],["مسح","Reset"],["لا توجد تصاميم تطابق هذه التصفية.","No designs match these filters."],["عرض الكل","Show all"],["صممي وردتك الخاصة","Design your own"],["قارني المختار","Compare selected"],["إلغاء","Clear"],["تصفحي ورود دِثَار العملاقة للإيجار حسب اللون والنوع والارتفاع والمناسبة والسعر.","Browse Dithar giant flowers for rental by colour, type, height, occasion and price."],["الصورة","Image"],["الاسم","Name"],["القطر","Diameter"],["الخامات","Materials"],["سعر الإيجار","Rental price"],["مدة الإيجار","Rental period"],["يوم","day(s)"],["التوفر","Availability"],["مقارنة التصميمين","Compare designs"],["اختاري تصميمين من المجموعة للمقارنة.","Pick two designs from the collection to compare."],["إلى المجموعة","To the collection"],["مقارنة","Compare"],["القاعدة والهيكل","Base & frame"],["متطلبات المكان","Venue requirements"],["الاستخدام","Use"],["التوصيل والتركيب","Delivery & installation"],["احجزي هذه الوردة","Book this flower"],["الرئيسية","Home"],["تكبير الصورة","Zoom image"],["صورة","Image"],["الرسومات توضيحية مؤقتة حتى تُرفع صور حقيقية من لوحة الإدارة.","Illustrations are temporary until real photos are uploaded from the admin panel."],["التوصيل والتركيب والتأمين المسترد لا تدخل في هذا السعر.","Delivery, installation and refundable insurance are not included in this price."],["الألوان المتاحة","Available colours"],["تحققي من التوفر","Check availability"],["اختاري التاريخ للتحقق من التوفر.","Pick a date to check availability."],["هذا التصميم غير متاح حالياً.","This design is currently unavailable."],["الطلب لا يصبح حجزاً مؤكداً إلا بعد مراجعة الفريق.","The request is a confirmed booking only after our team reviews it."],["يمكن تنسيقها مع","Pairs well with"],["عرض الصورة","Image viewer"],["إغلاق","Close"],["الباقات والأسعار","Packages & pricing"],["أسعار إطلاق تجريبية قابلة للتغيير. ما يشمله كل سعر وما لا يشمله مكتوب أمامك.","Launch prices, subject to change. What each price includes and excludes is written out below."],["يشمل","Includes"],["لا يشمل","Does not include"],["اختاري هذه الباقة","Choose this package"],["التوصيل والتركيب والتأمين","Delivery, installation and insurance"],["تظهر هذه البنود في عرض السعر بعد مراجعة موقعك وموعدك.","These items appear in your quotation after we review your location and date."],["شروط الإيجار والتأمين والإلغاء","Rental, insurance and cancellation terms"],["الباقات والأسعار","Pricing"],["تصفحي المجموعة وقارني بين تصميمين.","Browse the collection and compare two designs."],["أضيفي ما يعجبك إلى سلة الحجز أو صممي طلباً خاصاً.","Add favourites to your basket or build a bespoke request."],["نتحقق من التوفر من سجل الحجوزات المؤكدة.","We check availability against confirmed bookings."],["تحصلين على رقم مرجعي. الطلب لا يعد حجزاً مؤكداً بعد.","You get a reference number. The request is not yet a confirmed booking."],["نستكمل معك التفاصيل والتسعير","We complete details and pricing"],["نراجع المكان والتوصيل والتركيب ونرسل عرض سعر.","We review the venue, delivery and installation and send a quotation."],["بعد قبولك العرض وتسجيل العربون يصبح الحجز مؤكداً.","Once you accept the quotation and the deposit is recorded, the booking is confirmed."],["نجهز القطع ونوصلها في الموعد المتفق عليه.","We prepare the pieces and deliver at the agreed time."],["الاستلام بعد انتهاء المناسبة","Collection after the event"],["نستلم القطع بعد الفحص ونرد التأمين المسترد وفق الشروط.","We collect and inspect the pieces and return the refundable insurance per the terms."],["تتبعي طلبك","Track your order"],["كيف يتم الحجز","How it works"],["المعرض والمجلة","Gallery & Journal"],["مساحة لصور أعمالنا الحقيقية ومشروعاتنا.","A space for the real photos of our work and projects."],["التصنيفات","Categories"],["لم تُنشر أعمال بعد. سنضيف هنا الصور الحقيقية فقط بعد تنفيذ كل مناسبة.","No work published yet. Only real photos are added here, after each event."],["المعرض","Journal"],["جودة الخامات","Materials & build"],["كل قطعة مصنوعة يدوياً من ورق كريب إيطالي وفوم EVA فوق هيكل معدني. لكل تصميم قاعدة قابلة للفك لتسهيل النقل.","Every piece is handmade from Italian crepe paper and EVA foam on a metal frame. Each design has a detachable base for easier transport."],["طريقة العناية بالورود","Care"],["القطع من الورق والفوم، لذلك نوصي بإبعادها عن اللهب والشموع ومصادر الحرارة، وعن الماء والرطوبة والمطر، وعن الشمس المباشرة لفترات طويلة. لا تحمّلي الوردة أو تسندي عليها.","The pieces are paper and foam, so please keep them away from flames, candles and heat sources, from water, damp and rain, and from long direct sun. Do not lean on or hang things from the flower."],["شروط الإيجار","Rental terms"],["تُحدد مدة الإيجار لكل تصميم في صفحته. يُؤكد الحجز بعد مراجعة الفريق وقبول عرض السعر وتسجيل العربون. أوقات التسليم والاستلام تُتفق عليها في عرض السعر.","The rental period is stated on each design page. A booking is confirmed after team review, acceptance of the quotation and recording of the deposit. Delivery and collection times are agreed in the quotation."],["التأمين المسترد","Refundable insurance"],["يُحدد مبلغ التأمين في عرض السعر، ويُرد بعد استلام القطع وفحصها وفق شروط التلف والفقد.","The insurance amount is stated in the quotation and is returned after the pieces are collected and inspected, subject to the damage and loss terms."],["سياسة الإلغاء","Cancellation policy"],["شروط الإلغاء واسترداد العربون تُذكر في عرض السعر قبل دفع أي مبلغ، حتى تكون واضحة قبل التأكيد.","Cancellation and deposit terms are written in the quotation before any payment, so they are clear before you confirm."],["التلف والفقد","Damage & loss"],["تُفحص القطع عند التسليم وعند الاستلام. التلف أو الفقد الناتج عن الاستخدام يُخصم من التأمين وفق تقدير الفريق، ويُوضح لكِ.","Pieces are inspected at delivery and at collection. Damage or loss caused during use is deducted from the insurance as assessed by our team, and explained to you."],["التوصيل والاستلام","Delivery & collection"],["المناطق التي نخدمها","Areas we serve"],["الشروط والثقة","Policies & trust"],["الشروط والثقة","Policies"],["هل الطلب يعني أن الحجز تأكد؟","Does sending a request confirm my booking?"],["لا. الطلب ينتظر مراجعة الفريق، ويصبح الحجز مؤكداً بعد عرض السعر وتسجيل العربون.","No. The request waits for our team to review it. It becomes confirmed after the quotation and the deposit."],["هل أدفع عبر الموقع؟","Do I pay on the website?"],["لا. لا يوجد دفع إلكتروني ولا نحفظ بيانات بطاقات. تفاصيل العربون تصلك مع عرض السعر.","No. There is no online payment and we never store card details. Deposit details come with your quotation."],["كيف أعرف أن التصميم متاح في موعدي؟","How do I know a design is free on my date?"],["اختاري التاريخ في المجموعة أو في صفحة التصميم، فنقارنه بسجل الحجوزات المؤكدة.","Choose the date on the collection or design page and we compare it with confirmed bookings."],["هل الأسعار تشمل التوصيل؟","Do prices include delivery?"],["لا. التوصيل والتركيب والتأمين تُحسب بصورة منفصلة حسب الطلب.","No. Delivery, installation and insurance are priced separately per order."],["هل أستطيع طلب لون أو مقاس غير موجود؟","Can I ask for a colour or size not listed?"],["نعم من صفحة صمّمي وردتك. هذه الطلبات تحتاج تقييماً يدوياً ولا يظهر لها سعر نهائي مسبقاً.","Yes, from the design page. These requests need a manual assessment and have no final price up front."],["هل يمكن استخدام الورود في الخارج؟","Can the flowers be used outdoors?"],["الاستخدام الداخلي هو الأصل. الاستخدام الخارجي يُراجَع مع الفريق لكل تصميم قبل التأكيد.","Indoor use is the default. Outdoor use is reviewed with our team per design before confirmation."],["كيف أتابع طلبي؟","How do I follow my order?"],["من صفحة تتبع الطلب بالرقم المرجعي ورقم الجوال المستخدم في الطلب.","On the tracking page with your reference number and the mobile number used in the request."],["ما بياناتي التي تُحفظ؟","What data do you keep?"],["الاسم والجوال والتفاصيل اللازمة للحجز والصور المرجعية التي ترفعينها، وتظهر للإدارة فقط. لا نستخدم أدوات تتبع إعلانية.","Your name, mobile, booking details and any reference images you upload, visible to our team only. We use no advertising trackers."],["الأسئلة الشائعة","Frequently asked questions"],["الخدمات","Services"],["صمّمي وردتك","Design your flowers"],["سبع خطوات لتكوين طلبك. ما يحتاج تقييماً يدوياً لن نعطيه سعراً نهائياً.","Seven steps to shape your request. Anything that needs a manual assessment never gets a final price."],["يتطلب المصمم تفعيل JavaScript. يمكنك استخدام صفحة الحجز العادية.","The designer needs JavaScript. You can use the regular booking page instead."],["صفحة الحجز","Booking page"],["تقدم الخطوات","Progress"],["الخطوة 1: اختاري المناسبة","Step 1: Choose the occasion"],["الخطوة 2: اختاري الورود","Step 2: Choose the flowers"],["وردة واحدة","One flower"],["ثلاث وردات","Three flowers"],["مجموعة مخصصة","Custom group"],["تحتاج تقييماً يدوياً","Needs manual assessment"],["فئة الثلاث وردات","Tier for three flowers"],["ثلاثية دِثَار","Dithar Trio"],["دِثَار الفاخرة","Dithar Luxe"],["عدد الورود التقريبي","Approximate number of flowers"],["الخطوة 3: اختاري الألوان","Step 3: Choose the colours"],["صفي الألوان التي تريدينها","Describe the colours you want"],["الخطوة 4: حددي المقاس أو الارتفاع","Step 4: Set the size or height"],["الارتفاع المطلوب (سم)","Required height (cm)"],["أو اكتبيه بالسنتيمتر","Or type it in centimetres"],["مجموعتنا تصل إلى 200 سم. ما يزيد على ذلك يحتاج تقييماً يدوياً. اذكري المقاسات الأخرى في الملاحظات.","Our collection goes up to 200 cm. Anything taller needs a manual assessment. Mention other dimensions in the notes."],["الخطوة 5: اختاري الخدمات","Step 5: Choose the services"],["الخطوة 6: ملاحظاتك وصورة مرجعية","Step 6: Notes and a reference image"],["ملاحظاتك","Your notes"],["ارفعي صورة مرجعية (اختياري)","Upload a reference image (optional)"],["حتى 3 صور، 4 ميجا لكل صورة. تظهر للإدارة فقط.","Up to 3 images, 4 MB each. Visible to our team only."],["الخطوة 7: ملخص الطلب والسعر التقديري","Step 7: Summary and indicative estimate"],["بياناتك وموعدك","Your details and date"],["بإرسال الطلب توافقين على استخدام بياناتك للرد على طلبك فقط. الطلب ليس حجزاً مؤكداً.","By sending, you agree we use your details only to reply to your request. It is not a confirmed booking."],["السابق","Back"],["التالي","Next"],["أرسلي طلب الحجز","Send booking request"],["صممي وردتك العملاقة خطوة بخطوة: المناسبة، الألوان، الارتفاع، والخدمات.","Design your giant flower step by step: occasion, colours, height and services."],["الاسم","Full name"],["رقم الهاتف (واتساب)","Mobile (WhatsApp)"],["البريد الإلكتروني (اختياري)","Email (optional)"],["وقت بداية المناسبة","Event start time"],["وقت انتهاء الإيجار","Rental end time"],["تاريخ الاستلام (إن اختلف)","Collection date (if different)"],["المنطقة","Area"],["العنوان","Address"],["الميزانية التقريبية (اختياري)","Approximate budget (optional)"],["طلب حجز","Booking request"],["أرسلي الطلب ونراجع التوفر والتفاصيل. الطلب ليس حجزاً مؤكداً ولا يوجد دفع إلكتروني.","Send the request and we review availability and details. It is not a confirmed booking and there is no online payment."],["يتطلب إرسال الطلب تفعيل JavaScript. تواصلي معنا عبر واتساب.","Sending requires JavaScript. Contact us on WhatsApp."],["المناسبة والتاريخ","Occasion and date"],["نوع المناسبة","Occasion"],["اختاري","Choose"],["التصاميم والكميات","Designs and quantities"],["بعد اختيار التاريخ نتحقق من توفر كل تصميم من سجل الحجوزات المؤكدة.","After you pick a date we check each design against confirmed bookings."],["اختاري التاريخ للتحقق","Pick a date to check"],["الكمية","Quantity"],["لا توجد تصاميم متاحة حالياً. استخدمي صمّمي وردتك.","No designs are available right now. Use the design tool."],["الألوان المطلوبة","Colours"],["الخدمات والملاحظات","Services and notes"],["ملاحظات","Notes"],["صور مرجعية (اختياري)","Reference images (optional)"],["ملخص","Summary"],["ملخص الطلب","Request summary"],["لم تُضف تصاميم بعد","No designs added yet"],["التوصيل والتركيب والتأمين غير مشمولة.","Delivery, installation and insurance are not included."],["بإرسال الطلب توافقين على استخدام بياناتك للرد على طلبك فقط.","By sending, you agree we use your details only to reply to your request."],["تم استلام طلبك","Request received"],["شكراً لكِ","Thank you"],["رقمك المرجعي","Your reference"],["طلبك الآن بانتظار مراجعة الفريق وليس حجزاً مؤكداً. سنتواصل معك لاستكمال التفاصيل والتسعير. احتفظي بالرقم المرجعي لتتبع الحالة.","Your request is awaiting team review and is not a confirmed booking. We will contact you to complete details and pricing. Keep the reference number to track its status."],["أرسلي الملخص عبر واتساب","Send summary via WhatsApp"],["رقم واتساب غير مُعد بعد. انسخي الملخص واحتفظي به.","WhatsApp number is not set up yet. Copy the summary and keep it."],["نسخ الملخص","Copy summary"],["طباعة","Print"],["تتبعي الطلب","Track the order"],["تم استلام الطلب","Request received"],["لم نجد طلباً بهذه البيانات. تأكدي من الرقم المرجعي ورقم الجوال.","We could not find a request with these details. Check the reference and mobile number."],["محاولات كثيرة. انتظري قليلاً.","Too many attempts. Please wait a while."],["مراحل الطلب","Order stages"],["التاريخ","Date"],["المنتجات","Items"],["عرض السعر","Quotation"],["العربون المطلوب","Deposit"],["تم تسجيله","recorded"],["لم يُسجل بعد","not yet recorded"],["توصيل","Delivery"],["تركيب","Installation"],["سجل الحالة","Status history"],["الرقم المرجعي","Reference number"],["رقم الجوال المستخدم في الطلب","Mobile number used in the request"],["عرض الحالة","Show status"],["تتبع الطلب","Track order"],["الصفحة غير موجودة","Page not found"],["ربما انتقلت الصفحة أو أُزيل التصميم.","The page may have moved or the design was removed."],["تأجير الزهور العملاقة","Giant flower rental"],["قطع جاهزة بارتفاعات حتى مترين، بقواعد قابلة للفك، تصل إلى مكانك وتعود بعد مناسبتك.","Ready pieces up to two metres tall, with detachable bases, delivered to your venue and collected after your event."],["تصميم خاص","Bespoke design"],["نرسم زهرتك: النوع واللون والمقاس، للبيع أو للصالونات أو البلكونات أو كهدية.","We draw your flower: type, colour and size, for sale, salons, balconies or as a gift."],["تنسيق المناسبات","Event styling"],["خلفيات وممرات ومداخل وركن صور، بتنسيق متكامل من التصميم إلى التركيب.","Backdrops, aisles, entrances and photo corners, styled from design to installation."],["استوديو الزهور الورقية العملاقة","Giant paper-flower atelier"],["حيث تصبح الأزهار فنًّا","Where flowers become art"],["ورود عملاقة مصنوعة يدويًا من ورق الكريب الإيطالي، لمناسباتك في القاهرة والجيزة.","Giant handmade flowers from Italian crepe paper, for your occasions in Cairo and Giza."],["احجزي استشارة","Book a consultation"],["تصفحي الألبومات","Browse albums"],["ورق كريب إيطالي وفوم EVA","Italian crepe paper and EVA foam"],["هياكل معدنية وقواعد قابلة للفك","Metal frames and detachable bases"],["لا ذبول ولا موسم","No wilting, no season"],["عن الاستوديو","About the atelier"],["زهور تشكّل إحساس اليوم، لا شكله فقط","Flowers that shape how the day feels, not just how it looks"],["نبدأ من ورقة ونصل إلى زهرة بحجم الإنسان. كل قطعة تُطوى وتُشكَّل بتلةً بتلة بيد الاستوديو.","We start from a sheet of paper and arrive at a bloom the size of a person. Every piece is folded and shaped petal by petal by the atelier."],["قصتنا","Our story"],["ما نقدمه","What we offer"],["ثلاث طرق لتزيين لحظتك","Three ways to dress your moment"],["اعرفي أكثر","Learn more"],["خشخاش أبيض","White poppy"],["بصمتنا","Our signature"],["حيث تصنع الأزهار حضورًا","Where flowers make a statement"],["قطعة واحدة كبيرة تكفي لتتحول الزاوية إلى مشهد.","One large piece is enough to turn a corner into a scene."],["موسوعة الورد","Flower encyclopedia"],["زنبق أحمر","Red lily"],["الخطوة الأولى","The first step"],["استفسار واستشارة أولية","Inquire and initial consultation"],["أخبرينا عن مناسبتك، ونرد بتصور مبدئي وتقدير للتكلفة، دون أي التزام.","Tell us about your event and we reply with an initial concept and a cost estimate, with no commitment."],["احجزي استشارتك","Book your consultation"],["تنسيق حديقة","Garden styling"],["خدمة كاملة","Full service"],["تنسيق مناسبات متكامل","Full-service event styling"],["من الفكرة إلى التركيب والاستلام: نصمم ونصنع ونوصل ونركّب، وأنتِ تستمتعين بمناسبتك.","From idea to installation and collection: we design, make, deliver and install, while you enjoy your event."],["المناسبات والأنماط","Occasions and styles"],["من الكتالوج","From the catalogue"],["زهور ورقية عملاقة","Giant paper flowers"],["كل الألبومات","All albums"],["المجموعة","The collection"],["قطع جاهزة للإيجار","Pieces ready to rent"],["أمثلة بأسعار تجريبية. الصور الحالية رسومات توضيحية حتى يضيف الاستوديو صوره.","Sample pieces at launch prices. Current images are illustrations until the atelier adds its photos."],["المجموعة كاملة","Full collection"],["كل زهرة ولها سبب","Every flower has a reason"],["كل الزهور","All flowers"],["ماذا نضيف لكل مناسبة","What we add to every occasion"],["احكي لنا قصتك","Tell us your story"],["الزفاف يحتاج الارتفاع والمشهد، والافتتاح يحتاج الهوية، وعيد الميلاد يحتاج المرح. نضيف ما ينقص المكان.","A wedding needs height and scene, an opening needs identity, a birthday needs play. We add what the place is missing."],["اقرئي المزيد","Read more"],["فاوانيا وردية","Pink peony"],["خشخاش أصفر","Yellow poppy"],["زهور لكل مناسبة","Flowers for every occasion"],["نبني شبكة شركاء","Building a partner network"],["قاعات","Venues"],["مصورون","Photographers"],["منسقو مناسبات","Planners"],["علامات","Brands"],["صالونات","Salons"],["قريبًا","Coming"],["ابدئي الحكاية","Begin the story"],["استشارة قصيرة، وتصور واضح لمناسبتك","A short consultation, a clear picture of your event"],["أو ابدئي طلب حجز","or start a booking request"],["لماذا تختارينها؟","Why choose it?"],["كل زهرة نصنعها بالألوان التي تناسبها، مع سبب اختيارها. الألوان قابلة للتعديل في التصميم الخاص.","Every flower we make, in the colours that suit it, with the reason to choose it. Colours are adjustable in bespoke design."],["الصور المرجعية للشكل العام فقط. تصاميم الاستوديو تُضاف مع أول ألبوم.","Reference photos show the general look only. The studio own designs are added with the first album."],["صممي بالزهور التي اخترتِ","Design with your flowers"],["مناسبات وأنماط تنسيق","Occasions & arrangement styles"],["اختاري المناسبة ثم النمط. وما لا تجدينه هنا نصممه لكِ.","Pick the occasion, then the style. Anything you do not find here we design for you."],["خمس عشرة مناسبة","Fifteen occasions"],["صممي لهذه المناسبة","Design for this occasion"],["أنماط التنسيق","Arrangement styles"],["عشرة أنماط","Ten styles"],["الزفاف والخطوبة","Weddings & engagements"],["نضيف الارتفاع والمشهد: أقواس وممرات وخلفية تحمل الصور.","We add height and scene: arches, aisles and a backdrop that carries the photos."],["الافتتاحات والعلامات","Openings & brands"],["نضيف الهوية: ألوان العلامة وقطعة تتحول إلى توقيع المكان.","We add identity: the brand colours and a piece that becomes the signature of the place."],["الأعياد والمناسبات العائلية","Birthdays & family occasions"],["نضيف الدفء والمرح وركن صور يريده الجميع.","We add warmth, play and a photo corner everyone wants."],["البيوت والبلكونات","Homes & balconies"],["نضيف قطعة تبقى بلا ري ولا ذبول.","We add a piece that stays with no watering and no wilting."],["قصتنا: لماذا الورد؟","Our story: why flowers?"],["الورد لغة لا تحتاج ترجمة.","Flowers are a language that needs no translation."],["من الورقة إلى الحضور","From paper to presence"],["بدأنا من سؤال بسيط: لماذا يذبل أجمل ما في المناسبة بعد يومين؟ فاخترنا الورق. ورق كريب إيطالي نطويه ونشكله بتلة بتلة، وفوم EVA للأوراق والتفاصيل، على هيكل معدني بقاعدة تفك للنقل.","We started from a simple question: why does the most beautiful part of an event wilt in two days? So we chose paper. Italian crepe paper folded and shaped petal by petal, EVA foam for leaves and details, on a metal frame with a base that comes apart for transport."],["وبالنسبة للورد تحديدًا، هو الزهرة التي يفهمها الجميع: حب وفخامة وبدايات. وحولها نبني الباقة الكاملة: الفاوانيا والخشخاش والزنبق والداليا وغيرها.","And the rose in particular is the flower everyone understands: love, luxury and beginnings. Around it we build the full palette: peonies, poppies, lilies, dahlias and more."],["فاوانيا عنابية","Burgundy peonies"],["ماذا نضيف لكل مناسبة؟","What we add to each occasion"],["نضيف ما ينقص المكان","We add what the place is missing"],["الكتالوج والألبومات","Catalogue & albums"],["ألبومات حسب نوع الزهرة والتركيب. الصور الحالية مرجعية وتُستبدل بأعمال الاستوديو.","Albums by flower type and installation. Current photos are references and will be replaced by the studio own work."],["ألبوم","Album"],["أعمالنا المنجزة","Our completed work"],["هنا تُنشر أعمالنا الحقيقية مع تاريخها ونوع مناسبتها، بعد موافقة أصحابها.","Our real work is published here with its date and occasion type, with the clients consent."],["سيُضاف أول ألبوم قريبًا.","The first album is coming soon."],["لا نعرض هنا أعمالًا لم ننفذها. إلى أن تصل صور الاستوديو، شاهدي ألبومات الإلهام المرجعية.","We do not show work we have not done. Until the studio photos arrive, see the reference inspiration albums."],["ألبومات الإلهام","Inspiration albums"],["صورة مرجعية","Reference"],["الصور أعلاه مرجعية للإلهام وليست أعمال الاستوديو، وستُستبدل.","The images above are inspiration references, not studio work, and will be replaced."],["قاعات الأفراح","Wedding venues"],["المصورون","Photographers"],["منسقو المناسبات","Event planners"],["المحلات والعلامات","Shops & brands"],["شركاؤنا","Our partners"],["نبني شبكة من القاعات والمصورين والمنسقين نعمل معهم.","We are building a network of venues, photographers and planners to work with."],["مكان شريك قادم","Partner slot, coming"],["لم نعلن عن شركاء بعد، وسيُكتب اسم كل شريك هنا بعد الاتفاق معه.","No partners are announced yet. Each partner name will be added here after we agree with them."],["تقدمي كشريك","Become a partner"],["للبيع","For sale"],["قطعة تُصنع لك وتبقى ملكك: لغرفة أو واجهة أو هدية.","A piece made for you to keep: for a room, a window or a gift."],["للصالونات والمحلات","For salons & shops"],["واجهة أو ركن استقبال بهويتك وألوانك.","A frontage or reception corner in your identity and colours."],["للبلكونات والمنازل","For balconies & homes"],["زهور لا تحتاج ريّاً ولا تتأثر بالموسم.","Flowers that need no watering and ignore the season."],["للهدايا","As gifts"],["زهرة ورقية بحجم يملأ الغرفة، هدية لا تذبل.","A paper bloom sized to fill a room, a gift that never wilts."],["التصميم الخاص","Bespoke design"],["أخبرينا ما تتخيلين ونرسمه ونصنعه.","Tell us what you imagine and we draw and make it."],["ما يحتاج تقييمًا يدويًا (مقاس خاص أو ألوان خاصة أو تركيب) لا نعطيه سعرًا نهائيًا قبل المراجعة.","Anything that needs manual assessment (special size, colours or installation) gets no final price before review."],["أو احجزي استشارة","or book a consultation"],["تخبرينا بالمناسبة والموعد والمكان.","You tell us the occasion, date and venue."],["نراجع الأفكار والألوان والمقاسات معك.","We go through ideas, colours and sizes with you."],["نرسل تصورًا مبدئيًا وتقديرًا للتكلفة.","We send an initial concept and a cost estimate."],["تقررين، ولا التزام قبل عرض السعر.","You decide, with no commitment before the quotation."],["جلسة قصيرة نتعرف فيها على مناسبتك قبل أي التزام.","A short session to understand your event before any commitment."],["الاستشارة تتم عبر نموذج التصميم: اختاري الخدمة \"تصميم خاص\" واذكري أنك تريدين استشارة في الملاحظات، وسنحدد معك موعد الجلسة. لا يؤخذ أي دفع عبر الموقع.","Consultations go through the design form: choose the \"bespoke\" service and say in the notes that you want a consultation, and we will set a session time with you. No payment is taken on the site."],["ابدئي الطلب","Start the request"],["مرحباً أزهار دِثَار، أريد حجز استشارة.","Hello Azhar Dithar, I would like to book a consultation."],["الاستشارة","Consultation"],["سياسة المتجر","Store policy"],["الطلب ليس حجزًا مؤكدًا. يصبح مؤكدًا بعد مراجعة الفريق وقبول عرض السعر وتسجيل العربون.","A request is not a confirmed booking. It is confirmed after team review, acceptance of the quotation and the deposit being recorded."],["الأسعار المنشورة تجريبية وقابلة للتغيير. السعر النهائي يُكتب في عرض السعر.","Published prices are launch prices and may change. The final price is written in the quotation."],["الإلغاء واسترداد العربون وفق ما يُكتب في عرض السعر قبل أي دفع.","Cancellation and deposit refunds follow the quotation, written before any payment."],["تُفحص القطع عند التسليم والاستلام، ويُخصم أي تلف ناتج عن الاستخدام من التأمين بعد توضيحه لك.","Pieces are inspected at delivery and collection. Damage caused during use is deducted from the insurance after being explained to you."],["سياسة المنصة","Platform policy"],["الموقع لا يستقبل أي دفع ولا بيانات بطاقات.","The site takes no payment and no card data."],["نحفظ فقط ما يلزم لتنفيذ الطلب: الاسم والهاتف وتفاصيل المناسبة والعنوان.","We store only what is needed to fulfil the request: name, phone, event details and address."],["لا نبيع بياناتك ولا نشاركها إلا مع من يلزم للتوصيل والتركيب.","We do not sell your data and share it only with whoever is needed for delivery and installation."],["صور الألبومات الحالية مرجعية للإلهام، وليست أعمال الاستوديو، وستُستبدل.","The current album photos are inspiration references, not studio work, and will be replaced."],["نكتب الشروط بوضوح قبل أن تحتاجي إليها.","We write the terms clearly before you need them."],["الإيجار والتأمين والتوصيل","Rental, insurance, delivery"],["هذه صيغة أولية يعتمدها الاستوديو قبل الإطلاق الرسمي.","This is a first draft the studio confirms before the official launch."],["السياسات","Policies"],["تحدثي معنا أولًا","Talk to us first"],["أخبرينا بالمشكلة برقم الطلب، وغالبًا نحلها في نفس اليوم.","Tell us the problem with your order reference. We usually fix it the same day."],["شكوى مكتوبة","A written complaint"],["أرسلي وصفًا وصورًا خلال 48 ساعة من التسليم أو الاستلام.","Send a description and photos within 48 hours of delivery or collection."],["المراجعة","Review"],["نراجع الحالة والصور وسجل الطلب ونرد خلال ثلاثة أيام عمل.","We review the case, photos and order record and reply within three working days."],["الحل","Resolution"],["إصلاح القطعة أو استبدالها أو خصم أو رد جزء من المبلغ، بحسب الحالة.","Repair, replacement, a discount or a partial refund, depending on the case."],["إن لم نتفق","If we do not agree"],["يمكن الاستعانة بوسيط محايد يتفق عليه الطرفان قبل أي إجراء آخر.","A neutral mediator agreed by both sides can be used before any other step."],["خطوات واضحة وعادلة إن حدث خلاف.","Clear, fair steps if a disagreement happens."],["حل النزاعات","Disputes"],["كل صورة على الموقع معلّمة: \"مرجعية\" أو \"معاينة\". كلها مؤقتة.","Every photo on the site is labelled: \"reference\" or \"preview\". All are temporary."],["صور مرجعية","Reference photos"],["صور زهور ورقية عملاقة جمعتها صاحبة الاستوديو كمرجع للإلهام. ليست أعمال الاستوديو، وستُحذف عند وصول الألبوم الخاص.","Giant paper-flower photos the studio owner collected as inspiration. They are not studio work and will be removed when the studio own album arrives."],["صور معاينة مجانية","Free preview stock"],["صور باقات وزفاف من ويكيميديا كومنز بترخيص CC0 أو ملكية عامة، للمعاينة فقط.","Bouquet and wedding photos from Wikimedia Commons under CC0 or public domain, for preview only."],["الصفحة الأصلية","Source page"],["مصادر الصور","Credits"],["الورد الجوري","Rose"],["أحمر، وردي غباري، عاجي، عنابي","Red, dusty pink, ivory, burgundy"],["أكثر الزهور رمزية للحب والفخامة. تناسب الزفاف والخطوبة وكل مناسبة تريدينها راقية دون مبالغة.","The classic symbol of love and elegance. Right for weddings, engagements and any occasion you want to feel refined."],["الفاوانيا","Peony"],["وردي، فوشي، عاجي، كورال","Pink, magenta, ivory, coral"],["بتلاتها الممتلئة تملأ المكان بنعومة. اختيها للقطة المركزية الحالمة.","Full, soft petals that fill a space with tenderness. Choose it for a dreamy focal piece."],["الخشخاش","Poppy"],["أحمر، برتقالي، أصفر، أبيض","Red, orange, yellow, white"],["بتلات ورقية رقيقة ولون جريئ. أفضل خيار للصور وللحضور الملفت في المحلات والمناسبات المرحة.","Thin, papery petals in bold colour. The best choice for photos and for eye-catching shops and joyful events."],["الرانونكلس","Ranunculus"],["خوخي، بندقي، وردي فاتح، أصفر زبدي","Peach, cream, light pink, butter yellow"],["طبقات كثيرة من البتلات الرقيقة بشكل حلية منتظمة. ممتازة للألوان الناعمة وللجلسات الهادئة.","Many fine layers in a neat rosette. Lovely for soft palettes and calm gatherings."],["الداليا","Dahlia"],["ذهبي، قرمزي، بنفسجي فاتح، كريمي","Gold, crimson, lilac, cream"],["هندسة بتلات مدهشة تشبه الفن المعماري. تناسب من تحب التفاصيل المنظمة.","Petal geometry that reads like architecture. For those who love ordered detail."],["الزنبق","Lily"],["وردي، برتقالي محمر، أبيض، أحمر","Pink, burnt orange, white, red"],["طول ورشاقة تناسب المداخل والمنصات. تضيف ارتفاعاً دون أن تشغل عرضاً.","Height and grace for entrances and stages. Adds altitude without taking floor space."],["الكركديه","Hibiscus"],["أحمر، أبيض، وردي، برتقالي","Red, white, pink, orange"],["استوائية ومشرقة. تختاريها للصيف وللجلسات المفتوحة وللمداخل الحيوية.","Tropical and bright. Pick it for summer, open-air gatherings and lively entrances."],["الخطمية","Hollyhock"],["فوشي، وردي، أبيض، خمري","Magenta, pink, white, plum"],["ساق طويل مليء بالأزهار يرسم خطاً عمودياً أنيقاً على الجدار أو بجانب القوس.","A tall stem of blooms that draws an elegant vertical line beside a wall or an arch."],["الليزيانثس","Lisianthus"],["بنفسجي، لافندر، أبيض، أخضر مريمي","Purple, lavender, white, sage"],["شكل متموج شبيه بالحرير. يعطي أجواء هادئة وملكية معاً.","A silky, ruffled form that feels calm and regal at once."],["الكوزموس","Cosmos"],["فوشي، وردي، أبيض، عنابي","Hot pink, blush, white, wine"],["خفيفة ومرحة وتدخل في تركيبات الحدائق الريفية.","Light and cheerful, at home in cottage-garden arrangements."],["التوليب","Tulip"],["أحمر، أصفر، أبيض، بنفسجي","Red, yellow, white, violet"],["خطوط نظيفة ومنحنيات بسيطة. تناسب التصاميم المعاصرة والمحلات.","Clean lines and simple curves. Suits contemporary designs and shops."],["الأكاليفا","Hydrangea"],["بنفسجي، أزرق هادئ، وردي، أبيض","Lilac, powder blue, blush, white"],["كتلة كبيرة من الألوان الناعمة تملأ الفراغ بسهولة.","A big mass of soft colour that fills space with ease."],["الأوركيد","Orchid"],["أبيض، أرجواني، بنفسجي، وردي","White, orchid, violet, pink"],["تعبر عن الرقي والندرة. مثالية للمساحات الفاخرة والمكاتب.","Speaks of refinement and rarity. Ideal for upscale spaces and offices."],["القرنفل","Carnation"],["وردي، أبيض، نبيدي، خوخي","Rose, white, wine, peach"],["حوافه المموجة تضيف ملمساً رقيقاً وتناسب المناسبات العائلية.","Ruffled edges add a delicate texture. Good for family occasions."],["كالا (زنبق الماء)","Calla lily"],["أبيض، أصفر، توتي، أخضر داكن","White, yellow, berry, deep green"],["منحنى واحد يكفي لرسم حضور أنيق ومعاصر.","A single curve is enough to draw a sleek, modern presence."],["الجيربيرا","Gerbera"],["برتقالي، أصفر، فوشي، أبيض","Orange, yellow, hot pink, white"],["مشرقة ودائماً مبتسمة. تناسب أعياد الميلاد والمناسبات الخفيفة.","Bright and always smiling. Right for birthdays and light-hearted events."],["دوار الشمس","Sunflower"],["أصفر ذهبي، بني، برتقالي دافئ","Golden yellow, brown, warm orange"],["دفء وتفاؤل. تناسب جلسات النهار والتخرج والبدايات الجديدة.","Warmth and optimism. Suits daytime sessions, graduations and fresh starts."],["السوسن","Iris"],["أزرق ملكي، بنفسجي، أصفر، أبيض","Royal blue, violet, yellow, white"],["اللون الأزرق الملكي النادر بين الزهور يعطي عمقاً للتصميم.","The rare royal blue among flowers gives a design depth."],["الأغابانثس","Agapanthus"],["بنفسجي، أزرق، أبيض","Violet, blue, white"],["كرة من النجوم الصغيرة على ساق طويلة، لارتفاع منظم ومنظر حدائقي.","A sphere of small stars on a tall stem, for neat height and a garden feel."],["الأنمونة","Anemone"],["أبيض بقلب داكن، أحمر، بنفسجي","White with dark centre, red, violet"],["تباين من القلب الداكن والبتلات الناعمة، ممتازة للصور الفنية.","The contrast of dark centre and soft petals photographs beautifully."],["الماغنوليا","Magnolia"],["كريمي، وردي خجول، وردي غامق","Cream, shy pink, deep pink"],["كبيرة وهادئة وملكية الملمس. مناسبة للمناسبات الرسمية الهادئة.","Large, quiet and regal. For calm, formal occasions."],["الكاميليا","Camellia"],["أبيض، أحمر وردي، وردي فاتح","White, rosy red, light pink"],["أناقة كلاسيكية قديمة، تضيف لمسة فندقية هادئة.","Old-world elegance that adds a quiet, hotel-lobby touch."],["اللوتس","Lotus"],["وردي ناعم، أبيض، أخضر مريمي","Soft pink, white, sage"],["رمز النقاء والبدايات، وهي من رموز الحضارة المصرية القديمة.","A symbol of purity and new beginnings, and a motif of ancient Egypt."],["الزفاف","Weddings"],["ممرات وأقواس وخلفيات كوشة بأزهار بحجم الإنسان، تبقى في الصور كل عمركما.","Aisles, arches and a kosha backdrop in human-scale flowers that stay in your photos for life."],["الخطوبة","Engagements"],["لمسة رقيقة من الفاوانيا والورد عند المدخل وحول مكان الجلوس.","A tender touch of peonies and roses at the entrance and around the seating."],["كتب الكتاب","Katb el-Ketab"],["تنسيق هادئ ومميز للجلسة العائلية مع ركن صور أنيق.","A calm, refined setup for the family sitting with a tasteful photo corner."],["ليلة الحنة","Henna night"],["ألوان دافئة من البرتقالي والذهبي والأحمر بخلفية احتفالية.","Warm oranges, golds and reds in a festive backdrop."],["حفل العروس المقبلة","Bridal shower"],["ورود وردية وخلفية للصور مع الصديقات.","Pink blooms and a photo backdrop for the girls."],["أعياد الميلاد","Birthdays"],["ألوان مرحة وشكل تحبينه للطاولة والكعكة وركن الصور.","Playful colour, with the table, the cake and a photo corner."],["استقبال مولود والسبوع","Baby welcome"],["ألوان باستيل ناعمة وزهور خفيفة ترحب بالقادم الجديد.","Soft pastels and light blooms that welcome the new arrival."],["حفلات التخرج","Graduations"],["ألوان مشرقة وخلفية تحمل اسم الخريجة للصور التذكارية.","Bright colours and a backdrop carrying the graduate name for keepsake photos."],["افتتاح المحلات","Store openings"],["مدخل لا يُنسى وورود عملاقة على الواجهة تجذب المارة.","An unforgettable entrance and giant blooms on the frontage that draw passers-by."],["إطلاق العلامات والفعاليات","Brand launches & events"],["خلفيات ومنصات بهوية العلامة وألوانها.","Backdrops and stages in the brand identity and colours."],["جلسات التصوير","Photoshoots"],["قطع تعطي الصورة مقياساً وحكاية.","Pieces that give a picture scale and a story."],["رمضان والأعياد","Ramadan & Eid"],["أجواء دافئة للمائدة وللاستقبال وللمدخل.","A warm atmosphere for the table, the welcome and the entrance."],["عيد الأم والهدايا","Mother day & gifts"],["هدية تبقى ولا تذبل: زهرة ورقية بحجم تزين الغرفة.","A gift that stays and never wilts: a paper bloom sized to dress a room."],["الصالونات والبوتيكات","Salons & boutiques"],["تزيين دائم أو موسمي للواجهة والاستقبال وركن الصور.","Permanent or seasonal dressing for the front, the reception and the photo corner."],["البلكونات والمنازل","Balconies & homes"],["زهور لا تحتاج ريّاً ولا تذبل، لزاوية مميزة في البيت أو البلكونة.","Flowers that need no watering and never wilt, for a signature corner at home or on the balcony."],["الأقواس الزهرية","Floral arches"],["قوس يؤطر العروسين أو المدخل، بأزهار عملاقة على جانبيه.","An arch that frames the couple or the entrance, with giant blooms at its sides."],["خلفيات الجدران","Backdrop walls"],["جدار كامل من الأزهار لركن الصور أو منصة الكوشة.","A full wall of flowers for the photo corner or the kosha stage."],["الأزهار الواقفة","Free-standing giants"],["ساق وقاعدة قابلة للفك وزهرة بحجم الإنسان، تقف وحدها في أي زاوية.","A stem, a detachable base and a human-sized bloom that stands alone in any corner."],["مداخل متقابلة","Entrance pairs"],["زوج متناظر من الأزهار الطويلة على جانبي الباب.","A symmetrical pair of tall blooms either side of the door."],["ركن الصور","Photo corners"],["خلفية صغيرة مغلقة بأرضية خضراء ومساحة للوقوف.","A small enclosed setting with a green floor and room to stand."],["شلالات الأزهار","Floral cascades"],["تدفق من الأزهار من الأعلى إلى الأرض، قطعة مسرحية.","A flow of flowers from above to the ground, a theatrical piece."],["تأطير المنصات","Stage framing"],["أزهار على حافة المنصة أو خلف المتحدث.","Flowers along the stage edge or behind the speaker."],["مراكز الطاولات","Table centrepieces"],["أحجام صغيرة ومتوسطة للمائدة، بنفس لغة القطع الكبيرة.","Small and medium pieces for the table, in the same language as the large ones."],["الباقات","Bouquets"],["باقة يد لا تذبل، تبقى ذكرى بعد المناسبة.","A hand bouquet that never wilts and stays as a keepsake."],["المعلّقات","Hanging pieces"],["أزهار معلقة من السقف أو من الحبال لمساحات بسقف عالٍ.","Flowers hung from the ceiling or strings, for high-ceilinged spaces."],["الفاوانيا","Peonies"],["الخشخاش","Poppies"],["الزنبق والكركديه","Lilies & hibiscus"],["التركيبات والخلفيات","Installations & backdrops"]];
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
@@ -1207,7 +1513,7 @@ function getSession(req) {
 function cookieFlags(req) { return 'HttpOnly; SameSite=Strict; Path=/admin' + ((req.headers['x-forwarded-proto'] === 'https' || process.env.COOKIE_SECURE === '1') ? '; Secure' : ''); }
 
 function page(title, body, s, flash = '') {
-  const nav = [['/admin', 'لوحة التحكم'], ['/admin/bookings', 'الحجوزات'], ['/admin/calendar', 'الحجوزات القادمة'], ['/admin/products', 'المنتجات'], ['/admin/content', 'المعرض والشهادات'], ['/admin/settings', 'الإعدادات']];
+  const nav = [['/admin', 'لوحة التحكم'], ['/admin/bookings', 'الحجوزات'], ['/admin/calendar', 'الحجوزات القادمة'], ['/admin/products', 'المنتجات'], ['/admin/content', 'المعرض والشهادات'], ['/admin/appearance', 'المظهر والثيمات'], ['/admin/texts', 'النصوص'], ['/admin/settings', 'الإعدادات']];
   return `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>${esc(title)} | إدارة أزهار دِثَار</title>
 <link rel="stylesheet" href="/css/fonts.css"><link rel="stylesheet" href="/css/style.css?v=3"><link rel="stylesheet" href="/css/admin.css?v=3"><script src="/js/admin.js" defer></script></head><body class="adm">
 ${s ? `<header class="adm-h"><b>AZHAR DITHAR · الإدارة</b><nav>${nav.map(([h, l]) => `<a href="${h}">${l}</a>`).join('')}<a href="/" target="_blank" rel="noopener">الموقع ↗</a></nav>
@@ -1453,6 +1759,29 @@ ${isNew ? '' : `<form method="post" action="/admin/products/${r.id}/delete" data
     return redirect(res, '/admin/content?m=' + encodeURIComponent('تمت الإضافة'));
   }
   if ((m = /^\/testimonials\/(\d+)\/delete$/.exec(p)) && method === 'POST') { db.prepare('DELETE FROM testimonials WHERE id=?').run(m[1]); return redirect(res, '/admin/content?m=' + encodeURIComponent('تم الحذف')); }
+
+    // ---- appearance: themes, logo, hero, background ----
+  if (p === '/appearance' && method === 'GET') {
+    const st = allSettings(); const cur = st.theme || 'sage';
+    const SE = { spring: 'ربيع', summer: 'صيف', autumn: 'خريف', winter: 'شتاء' };
+    const asset = (key, lab, hint) => `<div class="f"><span>${lab}</span>${st[key] ? `<img src="${esc(st[key])}" alt="" style="max-height:90px;max-width:260px;object-fit:contain;background:#eee"><label class="chk"><input type="checkbox" name="rm_${key}" value="1"> إزالة الحالية</label>` : '<small>لا يوجد (يُستخدم الافتراضي)</small>'}<input type="file" name="${key}" accept="image/png,image/jpeg,image/webp"><small>${hint}</small></div>`;
+    const body = `<form method="post" action="/admin/appearance" enctype="multipart/form-data" class="aform">${csrf(s)}
+<section class="box"><h2>الثيمات (12)</h2><p class="fine">اختاري ثيماً يغير الألوان وصورة الخلفية للموقع كله. التغيير يظهر فوراً للزوار.</p>
+<div class="themes">${THEMES.map(t => `<label class="theme${t.id === cur ? ' on' : ''}"><input type="radio" name="theme" value="${t.id}"${t.id === cur ? ' checked' : ''}><span class="tsw"><i style="background:${t.paper}"></i><i style="background:${t.accent}"></i><i style="background:${t.accent2}"></i><i style="background:${t.band}"></i><i style="background:${t.dark}"></i></span><b>${esc(t.ar)}</b><small>${esc(t.en)} · ${SE[t.season]}</small></label>`).join('')}</div></section>
+<section class="box"><h2>الشعار والصور</h2>${asset('logo_url', 'اللوقو (PNG شفاف أفضل)', 'يظهر في أعلى كل صفحة بدل الرمز الافتراضي. حتى 3 ميجا.')}${asset('hero_url', 'صورة الغلاف الرئيسية للصفحة الأولى', 'أفقية وعالية الدقة أفضل.')}${asset('bg_url', 'خلفية الموقع (تحل محل خلفية الثيم)', 'صورة ورد حقيقية عالية الدقة، تثبت كخلفية الهاتف والمحتوى يتحرك فوقها.')}</section>
+<button class="btn">حفظ المظهر</button></form>
+<style>.themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:.8rem}.theme{border:2px solid #ccc;padding:.7rem;display:flex;flex-direction:column;gap:.2rem;cursor:pointer;background:#fff}.theme.on,.theme:has(input:checked){border-color:#222;box-shadow:0 0 0 2px #222 inset}.theme input{position:absolute;opacity:0}.tsw{display:flex}.tsw i{flex:1;height:26px}</style>`;
+    return send(res, page('المظهر والثيمات', body, s, flash));
+  }
+  if (p === '/texts' && method === 'GET') {
+    const st = allSettings(); let oa = {}, oe = {}; try { oa = JSON.parse(st.texts_ar || '{}'); } catch (e) { } try { oe = JSON.parse(st.texts_en || '{}'); } catch (e) { }
+    const rows = TEXTS.map((r, i) => `<div class="trow" data-q="${esc((r[0] + ' ' + r[1]).toLowerCase())}"><input type="hidden" name="oa_${i}" value="${esc(r[0])}"><input type="hidden" name="oe_${i}" value="${esc(r[1])}"><label class="f"><span>عربي</span><textarea name="a_${i}" rows="2">${esc(oa[r[0]] !== undefined ? oa[r[0]] : r[0])}</textarea></label><label class="f"><span>English</span><textarea name="e_${i}" rows="2" dir="ltr">${esc(oe[r[1]] !== undefined ? oe[r[1]] : r[1])}</textarea></label></div>`).join('');
+    const body = `<p class="fine">كل نص في الموقع يظهر هنا. عدّلي أي نص واضغطي حفظ في الأسفل. للعودة للنص الأصلي أعيدي كتابته كما كان أو افرغي الخانة. تدعم النصوص وسوم HTML البسيطة مثل &lt;br&gt; و &lt;em&gt;. عناوين المنتجات ووصفها تُعدَّل من صفحة المنتجات.</p>
+<input type="search" id="tq" placeholder="ابحثي في النصوص..." style="width:100%;margin:.6rem 0 1rem" oninput="var v=this.value.toLowerCase();document.querySelectorAll('.trow').forEach(function(r){r.style.display=r.dataset.q.indexOf(v)>-1?'':'none'})">
+<form method="post" action="/admin/texts" class="aform">${csrf(s)}<input type="hidden" name="n" value="${TEXTS.length}"><div class="trows">${rows}</div><div style="position:sticky;bottom:0;background:#F7F1E6;padding:.8rem 0"><button class="btn">حفظ كل التعديلات</button></div></form>
+<style>.trow{display:grid;grid-template-columns:1fr 1fr;gap:1rem;border-bottom:1px solid #ddd;padding:.5rem 0}.trow textarea{width:100%}@media(max-width:700px){.trow{grid-template-columns:1fr}}</style>`;
+    return send(res, page('النصوص', body, s, flash));
+  }
 
   // ---- settings ----
   if (p === '/settings' && method === 'GET') {
@@ -1791,6 +2120,31 @@ async function adminPost(p, fd) {
       return msgGo('/admin/content', 'تمت الإضافة');
     }
     if ((m = /^\/testimonials\/(\d+)\/delete$/.exec(sub))) { await sb('DELETE', 'azhar_testimonials?id=eq.' + Number(m[1]), O); return msgGo('/admin/content', 'تم الحذف'); }
+    if (sub === '/appearance') {
+      var kv2 = [], th = String(F.theme || ''), failed = 0;
+      if (th) { if (!((V.LUXE.THEMES || []).some(function (t) { return t.id === th; }))) return msgGo('/admin/appearance', 'ثيم غير معروف'); kv2.push({ key: 'theme', value: th }); }
+      ['logo_url', 'hero_url', 'bg_url'].forEach(function (k) { if (F['rm_' + k]) kv2.push({ key: k, value: '' }); });
+      for (var ai = 0; ai < files.length; ai++) {
+        var fk = files[ai].field; if (['logo_url', 'hero_url', 'bg_url'].indexOf(fk) < 0) continue;
+        var au = await uploadAsset(files[ai].file, tok);
+        if (au) { kv2 = kv2.filter(function (x) { return x.key !== fk; }); kv2.push({ key: fk, value: au }); } else failed++;
+      }
+      if (kv2.length) await sb('POST', 'azhar_settings?on_conflict=key', Object.assign({ body: kv2, prefer: 'resolution=merge-duplicates' }, O));
+      return msgGo('/admin/appearance', failed ? 'تم الحفظ، لكن تعذر رفع ملف (png أو jpg أو webp حتى 3 ميغابايت)' : 'تم حفظ المظهر');
+    }
+    if (sub === '/texts') {
+      var cur = await sb('GET', 'azhar_settings?select=key,value&key=in.(texts_ar,texts_en)', O) || [], ma = {}, me = {};
+      cur.forEach(function (r) { try { var o = JSON.parse(r.value) || {}; if (r.key === 'texts_ar') ma = o; else me = o; } catch (e) { } });
+      var n = Math.min(parseInt(F.n) || 0, 2000);
+      for (var ti = 0; ti < n; ti++) {
+        var oa = F['oa_' + ti], oe = F['oe_' + ti]; if (oa === undefined) continue;
+        var na = String(F['a_' + ti] === undefined ? oa : F['a_' + ti]).slice(0, 2000), ne = String(F['e_' + ti] === undefined ? oe : F['e_' + ti]).slice(0, 2000);
+        if (na === oa) delete ma[oa]; else ma[oa] = na;
+        if (ne === oe) delete me[oe]; else me[oe] = ne;
+      }
+      await sb('POST', 'azhar_settings?on_conflict=key', Object.assign({ body: [{ key: 'texts_ar', value: JSON.stringify(ma) }, { key: 'texts_en', value: JSON.stringify(me) }], prefer: 'resolution=merge-duplicates' }, O));
+      return msgGo('/admin/texts', 'تم حفظ النصوص');
+    }
     if (sub === '/settings') {
       var wn = String(F.whatsapp_number || '').replace(/[^\d]/g, '');
       if (wn && (wn.length < 8 || wn.length > 15)) return msgGo('/admin/settings', 'رقم واتساب غير صحيح');
@@ -1810,6 +2164,15 @@ async function adminPost(p, fd) {
     }
   } catch (e) { console.error(e); return msgGo('/admin', 'حدث خطأ: ' + (e.message || '').slice(0, 120)); }
   return go('/admin');
+}
+
+async function uploadAsset(file, tok) {
+  if (!OKTYPE.test(file.type) || file.size > 3 * 1048576) return null;
+  var ext = file.type === 'image/png' ? '.png' : file.type === 'image/webp' ? '.webp' : '.jpg';
+  var name = 'site-' + (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2)) + ext;
+  var r = await _fetch(SB + '/storage/v1/object/azhar-img/' + name, { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + tok, 'Content-Type': file.type }, body: file });
+  if (!r.ok) return null;
+  return SB + '/storage/v1/object/public/azhar-img/' + name;
 }
 
 // ---------- form interception ----------
